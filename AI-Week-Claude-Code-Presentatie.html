@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-Week met Claude Code — Presentatie</title>
+<style>
+:root{
+  --bg:#0B1020; --bg2:#12182E; --card:#161E38; --line:#2A3355;
+  --white:#F5F7FB; --muted:#9AA6C0; --accent:#7C6CFF; --accent2:#22D3EE;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#05070f;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--white);overflow:hidden}
+.deck{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+.slide{position:absolute;width:min(96vw,1280px);height:min(96vh,720px);
+  border-radius:18px;overflow:hidden;padding:64px 72px;opacity:0;pointer-events:none;
+  transform:translateX(40px) scale(.98);transition:opacity .45s ease,transform .45s ease;
+  box-shadow:0 30px 80px rgba(0,0,0,.55);display:flex;flex-direction:column;justify-content:center}
+.slide.active{opacity:1;pointer-events:auto;transform:none}
+.slide.title,.slide.closing{background:radial-gradient(1200px 600px at 15% 10%,#1a2350,#0B1020);align-items:flex-start}
+.slide.section,.slide.quote{background:linear-gradient(135deg,#141d3a,#0B1020)}
+.slide.content{background:radial-gradient(1000px 700px at 85% 0%,#141c38,#0B1020)}
+.kicker{color:var(--accent2);font-weight:700;letter-spacing:.18em;font-size:17px}
+h1{font-size:60px;line-height:1.08;margin:18px 0 16px;font-weight:800;letter-spacing:-.02em}
+.title h1{max-width:18ch}
+.subtitle{color:var(--muted);font-size:25px;font-weight:400}
+.title .rule{width:280px;height:2px;background:var(--line);margin:34px 0 16px}
+.footer{color:var(--muted);font-size:15px}
+.slide.title{border-left:8px solid var(--accent)}
+.section .bignum{font-size:140px;font-weight:800;color:var(--accent);line-height:1;opacity:.95}
+.section .sbar{width:80px;height:8px;background:var(--accent2);border-radius:6px;margin:14px 0 22px}
+.section h2{font-size:48px;font-weight:800}
+.section .subtitle{margin-top:10px;font-size:22px}
+.hbar{width:80px;height:8px;background:var(--accent);border-radius:6px;margin-bottom:18px}
+.content h3{font-size:36px;font-weight:800;margin-bottom:28px}
+ul.bullets{list-style:none;display:flex;flex-direction:column;gap:20px}
+ul.bullets li{display:flex;gap:18px;align-items:flex-start}
+ul.bullets .dot{flex:0 0 auto;width:14px;height:14px;border-radius:4px;background:var(--accent2);margin-top:8px}
+.bhead{display:block;font-size:22px;font-weight:700}
+.bsub{display:block;color:var(--muted);font-size:17px;margin-top:3px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px 30px;position:relative;overflow:hidden}
+.card:before{content:"";position:absolute;left:0;top:0;right:0;height:6px;background:var(--accent)}
+.card.c2:before{background:var(--accent2)}
+.card h4{font-size:23px;margin-bottom:18px;font-weight:800}
+.card ul{list-style:none;display:flex;flex-direction:column;gap:13px}
+.card li{position:relative;padding-left:26px;color:#D8DEEE;font-size:17.5px;line-height:1.35}
+.card li:before{content:"\25B8";position:absolute;left:0;color:var(--accent2);font-weight:700}
+table.data{width:100%;border-collapse:collapse;font-size:18px;margin-top:4px}
+table.data th{background:var(--accent);text-align:left;padding:14px 18px;font-weight:800}
+table.data th:nth-child(n+2){text-align:center}
+table.data td{padding:13px 18px;border-bottom:1px solid var(--line);color:#CFD6E8}
+table.data td:nth-child(n+2){text-align:center}
+table.data td:first-child{font-weight:600;color:var(--white)}
+table.data tr.total td{background:var(--card);font-weight:800;color:var(--white);border-bottom:none}
+.highlight{margin-top:26px;color:var(--accent2);font-size:24px;font-weight:800}
+.disclaimer{margin-top:10px;color:var(--muted);font-size:14px}
+.quote .qtitle{color:var(--accent2);font-weight:800;font-size:26px;margin-bottom:10px}
+.quote blockquote{font-size:38px;line-height:1.3;font-weight:800;max-width:24ch;border:none}
+.quote blockquote:before{content:"\201C";color:var(--accent);font-size:120px;line-height:0;display:block;height:50px}
+.quote .attrib{color:var(--muted);font-size:20px;margin-top:28px}
+.closing{text-align:center;align-items:center;border-top:8px solid var(--accent);border-bottom:8px solid var(--accent2)}
+.closing h1{font-size:52px;max-width:22ch}
+.closing .subtitle{font-size:24px}
+.hud{position:fixed;bottom:18px;right:24px;color:var(--muted);font-size:14px;z-index:10;
+  background:rgba(11,16,32,.7);padding:7px 14px;border-radius:20px;border:1px solid var(--line)}
+.progress{position:fixed;top:0;left:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--accent2));z-index:10;transition:width .4s}
+.hint{position:fixed;bottom:18px;left:24px;color:var(--muted);font-size:13px;z-index:10;opacity:.7}
+@media print{
+  body{overflow:visible;background:#fff}
+  .deck{position:static;display:block}
+  .slide{position:relative;opacity:1;transform:none;page-break-after:always;width:100%;height:100vh;border-radius:0;box-shadow:none;margin:0}
+  .hud,.progress,.hint{display:none}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="prog"></div>
+<div class="deck" id="deck">
+<section class="slide title">
+  <span class="kicker">AI-WEEK · REFLECTIE &amp; RESULTATEN</span>
+  <h1>Van leren naar leveren in 4 dagen</h1>
+  <p class="subtitle">Wat ik bouwde met Claude Code — en wat het echt opleverde</p>
+  <div class="rule"></div>
+  <p class="footer">Presentatie voor de groep ondernemers · 22 mei 2026</p>
+</section>
+<section class="slide section">
+  <div class="bignum">01</div>
+  <div class="sbar"></div>
+  <h2>De opzet van de week</h2>
+  <p class="subtitle">Context, doel en aanpak</p>
+</section>
+<section class="slide content">
+  <div class="hbar"></div><h3>De opzet van de week</h3>
+  <ul class="bullets"><li><span class="dot"></span><div><span class="bhead">Een AI-week met een groep ondernemers</span><span class="bsub">Samen leren, experimenteren en bouwen met AI.</span></div></li><li><span class="dot"></span><div><span class="bhead">Doel: Claude Code leren én adopteren</span><span class="bsub">Niet alleen kennismaken, maar er echt mee werken en mezelf erin verbeteren.</span></div></li><li><span class="dot"></span><div><span class="bhead">Aanpak: leren door te bouwen</span><span class="bsub">Geen theorie, maar twee echte projecten opleveren binnen de week.</span></div></li><li><span class="dot"></span><div><span class="bhead">Resultaat: in 4 dagen opgeleverd</span><span class="bsub">Mede dankzij een doordachte basisarchitectuur als fundament.</span></div></li></ul>
+</section>
+<section class="slide section">
+  <div class="bignum">02</div>
+  <div class="sbar"></div>
+  <h2>Wat ik heb gebouwd</h2>
+  <p class="subtitle">Twee projecten en aanvullende tools</p>
+</section>
+<section class="slide content">
+  <div class="hbar"></div><h3>Twee projecten</h3>
+  <div class="cols"><div class="card c1"><h4>Project 1 — Portfoliorol</h4><ul><li>Een toepassing om een portfoliorol vorm te geven</li><li>Van idee naar werkend product binnen de week</li><li>Eerste echte hands-on met Claude Code</li></ul></div><div class="card c2"><h4>Project 2 — Held + Kennisbank</h4><ul><li>Een &#x27;held&#x27; gecreëerd als rode draad</li><li>Een kennisbank met de opgedane kennis van de week</li><li>Samenvatting die kennis vasthoudt en deelbaar maakt</li></ul></div></div>
+</section>
+<section class="slide content">
+  <div class="hbar"></div><h3>Aanvullende tools</h3>
+  <ul class="bullets"><li><span class="dot"></span><div><span class="bhead">Naast Claude Code meerdere AI-tools ingezet</span><span class="bsub">De volledige toolset staat beschreven in de kennisbank.</span></div></li><li><span class="dot"></span><div><span class="bhead">Combineren waar het meerwaarde gaf</span><span class="bsub">Elke tool voor waar die het sterkst in is.</span></div></li><li><span class="dot"></span><div><span class="bhead">De kennisbank als naslagwerk</span><span class="bsub">Daar staat welke tools, waarvoor en met welke ervaring.</span></div></li></ul>
+</section>
+<section class="slide section">
+  <div class="bignum">03</div>
+  <div class="sbar"></div>
+  <h2>Het fundament</h2>
+  <p class="subtitle">Waarom het in 4 dagen lukte</p>
+</section>
+<section class="slide content">
+  <div class="hbar"></div><h3>De basisarchitectuur maakte het verschil</h3>
+  <ul class="bullets"><li><span class="dot"></span><div><span class="bhead">Een goede basis = een sneltrein, geen losse stenen</span><span class="bsub">Met structuur vooraf bouw je daarna razendsnel verder.</span></div></li><li><span class="dot"></span><div><span class="bhead">Herbruikbaarheid en conventies</span><span class="bsub">Patronen die zichzelf terugbetalen bij elk volgend onderdeel.</span></div></li><li><span class="dot"></span><div><span class="bhead">AI versterkt een goede basis — en vergroot een slechte</span><span class="bsub">Claude Code werkt het best binnen heldere kaders.</span></div></li><li><span class="dot"></span><div><span class="bhead">Mijn rol: richting geven, keuzes maken, sturen</span><span class="bsub">De architectuur en de beslissingen bleven mensenwerk.</span></div></li></ul>
+</section>
+<section class="slide section">
+  <div class="bignum">04</div>
+  <div class="sbar"></div>
+  <h2>Resultaten</h2>
+  <p class="subtitle">Reductie in developmenturen</p>
+</section>
+<section class="slide content">
+  <div class="hbar"></div><h3>Indicatieve urenreductie</h3>
+  <table class="data"><thead><tr><th>Onderdeel</th><th>Klassiek (indicatie)</th><th>Met Claude Code</th></tr></thead><tbody><tr><td>Portfoliorol-applicatie</td><td>~3–4 weken</td><td>~1,5 dag</td></tr><tr><td>Held + kennisbank</td><td>~2–3 weken</td><td>~1,5 dag</td></tr><tr><td>Setup, integraties &amp; polish</td><td>~1 week</td><td>~1 dag</td></tr><tr class="total"><td>Totaal</td><td>~6–8 weken</td><td>4 dagen</td></tr></tbody></table>
+  <p class="highlight">Grofweg 80–90% minder doorlooptijd — indicatief.</p>
+  <p class="disclaimer">&#9432; Indicatieve schatting op basis van typische doorlooptijden — niet exact gemeten.</p>
+</section>
+<section class="slide content">
+  <div class="hbar"></div><h3>Wat het echt opleverde (naast uren)</h3>
+  <ul class="bullets"><li><span class="dot"></span><div><span class="bhead">Idee → werkend prototype in uren</span><span class="bsub">De drempel om te beginnen viel grotendeels weg.</span></div></li><li><span class="dot"></span><div><span class="bhead">Meer durven experimenteren</span><span class="bsub">Goedkoper om iets te proberen én weer weg te gooien.</span></div></li><li><span class="dot"></span><div><span class="bhead">Sneller leren door sneller falen</span><span class="bsub">Korte feedbackloops versnelden mijn ontwikkeling.</span></div></li><li><span class="dot"></span><div><span class="bhead">Kennis geborgd in de kennisbank</span><span class="bsub">De winst blijft beschikbaar na de week.</span></div></li></ul>
+</section>
+<section class="slide section">
+  <div class="bignum">05</div>
+  <div class="sbar"></div>
+  <h2>Brutal honesty</h2>
+  <p class="subtitle">Claude&#x27;s eerlijke feedback</p>
+</section>
+<section class="slide content">
+  <div class="hbar"></div><h3>Wat goed werkte — en waar het schuurde</h3>
+  <div class="cols"><div class="card c1"><h4>Wat sterk was</h4><ul><li>Heldere richting en snelle besluitvorming</li><li>Bereidheid om te leren door te doen</li><li>Investeren in een degelijke basis vooraf</li><li>Kennis direct vastleggen i.p.v. uitstellen</li></ul></div><div class="card c2"><h4>Waar het schuurde</h4><ul><li>&#x27;Het werkt&#x27; is niet hetzelfde als &#x27;het is af&#x27;</li><li>Risico: output sneller dan eigen begrip ervan</li><li>Onderhoud &amp; kwaliteit krijgen makkelijk te weinig aandacht</li><li>Afhankelijkheid van AI voor kernbeslissingen</li></ul></div></div>
+</section>
+<section class="slide quote">
+  <p class="qtitle">Claude&#x27;s conclusie</p>
+  <blockquote>De winst zat niet in de AI, maar in de combinatie: een mens met richting, een goede basis, en AI als versneller. Verwijder één van de drie en het resultaat valt in.</blockquote>
+  <p class="attrib">— Claude, over deze week</p>
+</section>
+<section class="slide content">
+  <div class="hbar"></div><h3>Lessons learned</h3>
+  <ul class="bullets"><li><span class="dot"></span><div><span class="bhead">Architectuur eerst, snelheid volgt</span><span class="bsub">De tijd in de basis betaalde zich dubbel terug.</span></div></li><li><span class="dot"></span><div><span class="bhead">Begrijp wat AI voor je bouwt</span><span class="bsub">Anders bouw je schuld op die je later niet kunt overzien.</span></div></li><li><span class="dot"></span><div><span class="bhead">Klein en concreet starten werkt</span><span class="bsub">Twee echte projecten leerden meer dan tien tutorials.</span></div></li><li><span class="dot"></span><div><span class="bhead">Leg kennis direct vast</span><span class="bsub">De kennisbank maakte de winst duurzaam.</span></div></li></ul>
+</section>
+<section class="slide content">
+  <div class="hbar"></div><h3>Suggesties voor verbetering</h3>
+  <ul class="bullets"><li><span class="dot"></span><div><span class="bhead">Bouw een review-moment in</span><span class="bsub">Laat AI uitleggen én controleer kritisch voor je doorbouwt.</span></div></li><li><span class="dot"></span><div><span class="bhead">Definieer &#x27;af&#x27; vooraf</span><span class="bsub">Definition of done voorkomt dat &#x27;werkt&#x27; het eindpunt wordt.</span></div></li><li><span class="dot"></span><div><span class="bhead">Investeer in tests en documentatie</span><span class="bsub">Klein nu, bespaart veel later — zeker bij hoge bouwsnelheid.</span></div></li><li><span class="dot"></span><div><span class="bhead">Plan bewust verdieping in</span><span class="bsub">Snelheid én begrip; niet het een ten koste van het ander.</span></div></li></ul>
+</section>
+<section class="slide section">
+  <div class="bignum">06</div>
+  <div class="sbar"></div>
+  <h2>De value case</h2>
+  <p class="subtitle">Investering vs. opbrengst — door een CFO-bril</p>
+</section>
+<section class="slide content">
+  <div class="hbar"></div><h3>De investering</h3>
+  <table class="data"><thead><tr><th>Post</th><th>Soort kosten</th><th>Bedrag (indicatief)</th></tr></thead><tbody><tr><td>Eigen tijd — 1 week</td><td>Opportunity</td><td>~ € 6.000</td></tr><tr><td>Deelname AI-week</td><td>Out-of-pocket</td><td>~ € 5.000</td></tr><tr><td>Computer-upgrade</td><td>Eenmalig</td><td>~ € 2.000</td></tr><tr><td>Claude Max (€25 → €80/mnd)</td><td>Recurring</td><td>+ € 55 / mnd</td></tr><tr class="total"><td>Totaal eenmalige investering</td><td></td><td>~ € 13.000</td></tr></tbody></table>
+  <p class="highlight">Plus ~ € 660/jaar aan tooling — verwaarloosbaar t.o.v. de baten.</p>
+  <p class="disclaimer">&#9432; Indicatieve bedragen ter illustratie van de value case — geen exacte boekhouding.</p>
+</section>
+<section class="slide content">
+  <div class="hbar"></div><h3>De baten</h3>
+  <div class="cols"><div class="card c1"><h4>Tastbaar — kwantificeerbaar</h4><ul><li>Bespaarde ontwikkeltijd 2 projecten: ~ € 15.000–25.000</li><li>Portal + kennisbank direct bruikbaar</li><li>Herbruikbare basis verlaagt kosten volgende projecten</li><li>Zaken al in ontwikkeling (pipeline)</li></ul></div><div class="card c2"><h4>Strategisch — optiewaarde</h4><ul><li>Inzichten &amp; inspiratie voor betere keuzes</li><li>Netwerk van 12 ondernemers → directe/indirecte business</li><li>Concept: AI-educatie aan Financials</li><li>Nieuwe propositie bovenop de kerntaak</li></ul></div></div>
+</section>
+<section class="slide quote">
+  <p class="qtitle">CFO-conclusie: de investering verdient zichzelf terug</p>
+  <blockquote>Alleen de bespaarde ontwikkeltijd dekt de investering al. Het netwerk, de inzichten en de propositie &#x27;AI-educatie aan Financials&#x27; zijn pure optiewaarde — die krijg je er gratis bij.</blockquote>
+  <p class="attrib">— De value case, kort samengevat</p>
+</section>
+<section class="slide section">
+  <div class="bignum">07</div>
+  <div class="sbar"></div>
+  <h2>What&#x27;s next</h2>
+  <p class="subtitle">Mijn advies om door te gaan</p>
+</section>
+<section class="slide content">
+  <div class="hbar"></div><h3>Mijn advies voor jou</h3>
+  <ul class="bullets"><li><span class="dot"></span><div><span class="bhead">Maak van de kennisbank een levend systeem</span><span class="bsub">Blijf vastleggen; het wordt je grootste bezit.</span></div></li><li><span class="dot"></span><div><span class="bhead">Kies een echt, groter project</span><span class="bsub">Toets de aanpak op iets met echte inzet, niet alleen oefenwerk.</span></div></li><li><span class="dot"></span><div><span class="bhead">Groei van bouwer naar regisseur</span><span class="bsub">Laat AI meer doen; richt jouw tijd op richting, kwaliteit en keuzes.</span></div></li><li><span class="dot"></span><div><span class="bhead">Ontwikkel &#x27;AI-educatie aan Financials&#x27;</span><span class="bsub">Een propositie die jouw CFO-achtergrond, dit netwerk en deze week verbindt.</span></div></li><li><span class="dot"></span><div><span class="bhead">Bewaak begrip naast snelheid</span><span class="bsub">Blijf leren waarom iets werkt, niet alleen dát het werkt.</span></div></li></ul>
+</section>
+<section class="slide closing">
+  <span class="kicker">TOT SLOT</span>
+  <h1>Weken werden dagen — dit is het begin</h1>
+  <p class="subtitle">Richting + goede basis + AI als versneller</p>
+  <p class="footer">Dank voor het bouwen samen · op naar de volgende stap</p>
+</section>
+</div>
+<div class="hud"><span id="cur">1</span> / 23</div>
+<div class="hint">← → / spatie om te navigeren · F voor volledig scherm</div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+let i=0;
+function show(n){
+  i=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+  document.getElementById('cur').textContent=i+1;
+  document.getElementById('prog').style.width=((i+1)/slides.length*100)+'%';
+}
+document.addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(i+1);}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(i-1);}
+  else if(e.key==='Home'){show(0);}
+  else if(e.key==='End'){show(slides.length-1);}
+  else if(e.key.toLowerCase()==='f'){if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen();}
+});
+let sx=null;
+document.addEventListener('touchstart',e=>sx=e.touches[0].clientX);
+document.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)show(i+(dx<0?1:-1));sx=null;});
+document.getElementById('deck').addEventListener('click',e=>{if(e.clientX>window.innerWidth*0.5)show(i+1);else show(i-1);});
+show(0);
+</script>
+</body>
+</html>
