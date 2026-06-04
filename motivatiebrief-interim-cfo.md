@@ -1,84 +1,105 @@
 # Concept motivatiebrief — Interim CFO
 
-> Concept. Vervang de `[invulvelden]` door je eigen gegevens en concrete
-> voorbeelden. Tips voor aanscherping staan onderaan.
+> Concept op basis van het CV van Hans Huiszoon (maart 2026). Loop de
+> `[invulvelden]` na, kies waar nodig en scherp de voorbeelden aan. Tips staan
+> onderaan.
 
 ---
 
-[Jouw naam]
-[Adres]
-[Telefoonnummer] · [E-mailadres]
+Hans Huiszoon
+Lelietuin 29, 3994 PK Houten
+06-20136209 · hans.huiszoon@cfo4all.nl
 
-[Plaats], [datum]
+Houten, [datum]
 
 Betreft: Sollicitatie Interim CFO
 
 Geachte heer/mevrouw [naam],
 
-Een onderneming die net een buitenlandse dochter heeft opgericht en op het punt
-staat de financiële infrastructuur eromheen te bouwen — dat is precies het type
-opdracht waar ik energie van krijg. Het vraagt iemand die de dagelijkse
-finance-operatie strak houdt én tegelijk een nieuw fundament neerzet, zonder
-kant-en-klare handleiding. Met [X] jaar ervaring in finance, waarvan [X] jaar in
-een CFO- of senior financiële leiderschapsrol, breng ik die combinatie van
-uitvoerder en adviseur mee. Daarom solliciteer ik graag op de rol van Interim CFO.
+Een onderneming die net een buitenlandse dochter heeft opgericht en nu het
+financiële fundament eromheen moet bouwen — dat is precies het type opdracht dat
+mij aanspreekt. Het vraagt iemand die de dagelijkse finance-operatie strak houdt
+én tegelijk iets nieuws neerzet, zonder kant-en-klare handleiding, en die
+evengoed uitvoerder als adviseur is. Dat is het werk dat ik al ruim tien jaar als
+parttime en interim-CFO doe, en daarom solliciteer ik met veel interesse op deze
+rol.
 
-**Het opzetten van de financiële infrastructuur van de nieuwe entiteit**
+In mijn loopbaan heb ik de CFO- of vergelijkbare rol ingevuld bij een breed scala
+aan startups, scale-ups en MKB-ondernemingen, en ben ik gewend om snel
+productief te zijn in een nieuwe context. Ik sta naast de ondernemer, versterk
+het managementteam en ben — ook bij parttime inzet — structureel onderdeel van
+het team. Mijn vertrekpunt is steevast: zorgen dat de basis op orde is, en van
+daaruit verder bouwen.
 
-De juridische oprichting is gedaan; nu komt het inrichtende werk. Ik heb eerder
-[korte beschrijving: bijv. "een Duitse en een Belgische dochter financieel
-opgetuigd vanuit nul"], waarbij ik de intercompany-boekhouding heb ingericht,
-de verrekenprijzen heb geformaliseerd en een compliance-kader heb opgebouwd dat
-standhoudt in een internationale structuur. Mijn kracht zit in het vertalen van
-extern fiscaal advies naar de juiste, consistente toepassing in de reguliere
-financiële processen — niet als losse exercitie, maar verankerd in de
-maandafsluiting en consolidatie. Ik werk daarbij nauw samen met lokale
-juridische, fiscale en boekhoudkundige adviseurs, maar houd zelf de regie en de
-samenhang. Het consolidatieproces zet ik meteen schaalbaar op, zodat het de
-volgende groeistap aankan.
+**Het inrichten van de financiële infrastructuur van de nieuwe entiteit**
+
+De internationale component voelt vertrouwd. Ik vervul of vervulde de CFO-rol bij
+onder meer iBuyFlowers (B2B-bloemengroothandel in de Verenigde Staten) en
+WaxPoetics (wereldwijd veilingplatform), en werkte bij CTS Global aan wereldwijde
+tankstorage-activiteiten waar ik de basis op orde bracht en de global planning-
+en control-cyclus reactiveerde. Met consolidatie en intercompany ben ik diep
+vertrouwd: ik heb voor Fortis ASR het groepsbrede, IAS/IFRS-compliant
+consolidatie- en rapportageproces geïmplementeerd — inclusief de aanpassingen in
+het onderliggende accounting & control framework — en coördineerde bij NIBC het
+eerste IFRS-jaarverslag. Het opbouwen van een schaalbaar consolidatieproces dat
+klaar is voor de volgende groeistap is daarmee bekend terrein.
+
+Bij het formaliseren van verrekenprijzen en het compliance-kader werk ik nauw
+samen met lokale juridische, fiscale en boekhoudkundige adviseurs, maar houd ik
+de regie en de samenhang. Mijn kracht zit erin om extern tax-advies te vertalen
+naar de juiste, consistente toepassing in de reguliere financiële processen — niet
+als losse exercitie, maar verankerd in de maandafsluiting, de intercompany-
+boekhouding en de consolidatie. Mijn achtergrond als registeraccountant (AA) en
+mijn jaren bij PwC, waar ik jaarrekeningen controleerde en samenstelde, helpen
+mij om dat zorgvuldig en controleerbaar te doen.
 
 **Continuïteit en kwaliteit van de dagelijkse operatie**
 
 Een interim-rol mag de going concern niet uit het oog verliezen. Ik borg de
 maandafsluiting, bewaak de crediteurenadministratie inclusief salarisbetalingen,
-monitor de kasstroom met korte­termijnprognoses op zowel entiteits- als
+monitor de kasstroom met kortetermijnprognoses op zowel entiteits- als
 groepsniveau, en zorg dat aandeelhouders en managementteam tijdige, accurate
-rapportages krijgen in lijn met [Dutch GAAP / IFRS]. Het jaarrekeningproces
-beheer ik samen met de externe samenstellende accountant, en het budget- en
-kwartaalreviewproces per markt houd ik strak. Daarnaast vind ik het belangrijk
-om de junior accountant niet alleen aan te sturen maar ook te laten groeien — die
-coaching beschouw ik als onderdeel van het opleveren van een gezondere
-finance-functie dan ik aantrof.
+rapportages krijgen in lijn met [Dutch GAAP / IFRS]. Het jaarrekeningproces beheer
+ik samen met de externe samenstellende accountant, en het budget- en
+kwartaalreviewproces per markt houd ik strak. Het verbeteren van interne
+rapportage- en stuurinformatie is bovendien een rode draad in mijn werk: bij
+vrijwel elke opdracht heb ik de financiële rapportages en de finance-functie naar
+een hoger niveau gebracht. De junior accountant stuur ik niet alleen aan, maar
+coach ik ook — collega's omschrijven mij als een coachend leider die verbinding
+zoekt en mensen vertrouwen geeft.
 
 **Waarom ik bij deze rol pas**
 
-Ik ben gewend om met autonomie te opereren: ondernemend, pragmatisch en gericht
-op wat de business écht vooruithelpt. Ik beweeg makkelijk tussen de details van
-een verrekenprijsdossier en het strategische gesprek aan de MT-tafel. Sterke
-kennis van [Dutch GAAP en/of IFRS], inclusief consolidatie en
-intercompany-boekhouding, en ervaring met grensoverschrijdende structuren maken
-dat ik snel productief ben. De gevraagde inzet van 3–4 dagen per week vanaf medio
-juli 2026 tot januari 2027, met minimaal twee dagen op het Amsterdamse kantoor,
-past goed in mijn planning.
+Ik ben ondernemend, pragmatisch en gewend om met autonomie te opereren; als
+mede-oprichter van CFO4ALL en ContinuouZ weet ik hoe je zelfstandig richting
+geeft. Ik beweeg makkelijk tussen de details van een dossier en het strategische
+gesprek aan de MT-tafel, en spreek vloeiend Engels in een internationale
+omgeving. De gevraagde inzet van 3–4 dagen per week vanaf medio juli 2026 tot
+januari 2027, met minimaal twee dagen op het Amsterdamse kantoor, past goed bij de
+manier waarop ik werk en bij mijn beschikbaarheid.
 
 Ik licht mijn aanpak graag persoonlijk toe in een gesprek. U bereikt mij op
-[telefoonnummer] of via [e-mailadres].
+06-20136209 of via hans.huiszoon@cfo4all.nl.
 
 Met vriendelijke groet,
 
-[Jouw naam]
+Hans Huiszoon
 
 ---
 
 ## Aanscherpingstips
 
-- **Vervang elk invulveld** door concrete cijfers en namen. Eén scherp voorbeeld
-  ("dochter in [land] binnen [X] maanden financieel operationeel") is overtuigender
-  dan algemene claims.
-- **Kies GAAP of IFRS** afhankelijk van wat voor jou geldt en haal de andere weg.
-- **Maak de openingsalinea persoonlijk**: noem desnoods kort waarom juist deze
-  fase (oprichting → inrichting) je aanspreekt.
-- **Houd het op één A4.** Schrap een verantwoordelijkheid uit de middenalinea's
-  als de brief uitloopt; de vacaturetekst hoeft niet volledig herhaald te worden.
-- **Toon, niet vertel**: waar je "ervaren in X" schrijft, probeer er een mini-bewijs
-  bij te zetten (resultaat, schaal, jurisdictie).
+- **Kies GAAP of IFRS** in de operatie-alinea, afhankelijk van wat hier geldt, en
+  haal de andere weg. Je IFRS-track record (Fortis ASR, NIBC) is sterk; benoem
+  Dutch GAAP er gerust naast als de entiteiten daarop rapporteren.
+- **Verrekenprijzen**: in je CV staat veel internationale ervaring, maar geen
+  expliciet transfer-pricing-dossier. De huidige formulering claimt terecht *regie
+  en vertaling van extern advies* zonder te overclaimen. Heb je wél een concreet
+  TP-voorbeeld, voeg het toe — dat maakt het sterker.
+- **Eén scherp voorbeeld** van een eerder opgezette of financieel ingerichte
+  buitenlandse entiteit (land, doorlooptijd, resultaat) overtuigt meer dan een
+  opsomming. iBuyFlowers (VS) is een logische kandidaat om uit te lichten.
+- **Houd het op één A4.** Loopt het uit, schrap dan een zin uit de operatie-
+  alinea; de vacaturetekst hoeft niet volledig herhaald te worden.
+- **Naam/aanhef en datum** invullen, en eventueel de openingszin nog persoonlijker
+  maken (bijv. waarom juist deze sector je aanspreekt).
