@@ -10,11 +10,11 @@ Hans Huiszoon
 Lelietuin 29, 3994 PK Houten
 06-20136209 · hans.huiszoon@cfo4all.nl
 
-Houten, [datum]
+Houten, 4 juni 2026
 
 Betreft: Sollicitatie Interim CFO
 
-Geachte heer/mevrouw [naam],
+Geachte heer/mevrouw,
 
 Een onderneming die net een buitenlandse dochter heeft opgericht en nu het
 financiële fundament eromheen moet bouwen — dat is precies het type opdracht dat
@@ -59,7 +59,7 @@ Een interim-rol mag de going concern niet uit het oog verliezen. Ik borg de
 maandafsluiting, bewaak de crediteurenadministratie inclusief salarisbetalingen,
 monitor de kasstroom met kortetermijnprognoses op zowel entiteits- als
 groepsniveau, en zorg dat aandeelhouders en managementteam tijdige, accurate
-rapportages krijgen in lijn met [Dutch GAAP / IFRS]. Het jaarrekeningproces beheer
+rapportages krijgen in lijn met Dutch GAAP en/of IFRS. Het jaarrekeningproces beheer
 ik samen met de externe samenstellende accountant, en het budget- en
 kwartaalreviewproces per markt houd ik strak. Het verbeteren van interne
 rapportage- en stuurinformatie is bovendien een rode draad in mijn werk: bij
