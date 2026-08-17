@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales-analyse boekjaar 2026 — per periode, groei en CFO-analyse</title>
+<meta name="description" content="Weekly purchase orders 2017-2026: sales per periode, groeipercentages, vergelijkingen, grafieken en CFO-analyse.">
+</head>
+<body>
+<style>
+:root{
+  color-scheme: light;
+  --plane:#f9f9f7; --surface:#fcfcfb;
+  --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+  --grid:#e1e0d9; --axis:#c3c2b7; --hair:rgba(11,11,11,0.10);
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a;
+  --pos:#2a78d6; --neg:#e34948;
+  --good:#0ca30c; --warn:#fab219; --serious:#ec835a; --crit:#d03b3b;
+  --good-ink:#006300; --crit-ink:#b52d2d;
+  --wash:rgba(42,120,214,0.08);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --plane:#0d0d0d; --surface:#1a1a19;
+    --ink:#ffffff; --ink2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --axis:#383835; --hair:rgba(255,255,255,0.10);
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70;
+    --pos:#3987e5; --neg:#e66767;
+    --good-ink:#0ca30c; --crit-ink:#e66767;
+    --wash:rgba(57,135,229,0.14);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --plane:#0d0d0d; --surface:#1a1a19;
+  --ink:#ffffff; --ink2:#c3c2b7; --muted:#898781;
+  --grid:#2c2c2a; --axis:#383835; --hair:rgba(255,255,255,0.10);
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70;
+  --pos:#3987e5; --neg:#e66767;
+  --good-ink:#0ca30c; --crit-ink:#e66767;
+  --wash:rgba(57,135,229,0.14);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--plane); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:15px; line-height:1.6; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:40px 24px 96px}
+h1{font-size:clamp(28px,4.4vw,40px);line-height:1.15;letter-spacing:-0.02em;margin:0 0 10px;font-weight:650}
+h2{font-size:clamp(19px,2.4vw,23px);letter-spacing:-0.01em;margin:0 0 4px;font-weight:620}
+h3{font-size:15px;margin:0 0 2px;font-weight:600}
+p{margin:0 0 14px;color:var(--ink2);max-width:74ch}
+.lede{font-size:17px;color:var(--ink2);max-width:70ch;margin-bottom:20px}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.10em;color:var(--muted);font-weight:600;margin:0 0 8px}
+section{margin-top:56px}
+.sec-head{margin-bottom:20px}
+.sec-head p{margin:6px 0 0}
+hr.rule{border:0;border-top:1px solid var(--hair);margin:0}
+
+/* ---- cards ---- */
+.card{background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:20px}
+.card + .card{margin-top:16px}
+.chart-card{padding:20px 18px 14px}
+.chart-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:2px}
+.chart-sub{font-size:13px;color:var(--muted);margin:0}
+
+/* ---- KPI tiles ---- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.kpi{background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:18px 18px 16px}
+.kpi .lbl{font-size:12.5px;color:var(--muted);font-weight:560;letter-spacing:.01em}
+.kpi .val{font-size:clamp(26px,3.6vw,33px);font-weight:640;letter-spacing:-0.02em;line-height:1.15;margin:6px 0 2px}
+.kpi .sub{font-size:12.5px;color:var(--ink2)}
+.delta{font-weight:620}
+.up{color:var(--good-ink)} .down{color:var(--crit-ink)}
+
+/* ---- legend ---- */
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:2px 0 8px;font-size:13px;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.swatch{width:11px;height:11px;border-radius:3px;flex:none}
+.swatch.line{height:3px;width:16px;border-radius:2px}
+
+/* ---- chart ---- */
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{position:absolute;pointer-events:none;opacity:0;transition:opacity .09s;
+  background:var(--surface);border:1px solid var(--hair);border-radius:10px;
+  box-shadow:0 6px 22px rgba(0,0,0,.14);padding:9px 11px;font-size:12.5px;
+  color:var(--ink);min-width:132px;z-index:5;line-height:1.45}
+.tip .t{font-weight:640;margin-bottom:5px;font-size:12.5px}
+.tip .r{display:flex;justify-content:space-between;gap:14px;white-space:nowrap}
+.tip .r b{font-weight:600;font-variant-numeric:tabular-nums}
+.tip .k{display:inline-flex;align-items:center;gap:6px;color:var(--ink2)}
+
+/* ---- tables ---- */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:560px}
+caption{text-align:left;font-size:12.5px;color:var(--muted);padding:0 0 10px}
+th,td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--hair);white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left;font-variant-numeric:normal}
+thead th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);
+  font-weight:600;border-bottom:1px solid var(--axis)}
+tbody tr:hover{background:var(--wash)}
+tfoot td{font-weight:640;border-top:1px solid var(--axis);border-bottom:none}
+td.pos{color:var(--good-ink);font-weight:600}
+td.neg{color:var(--crit-ink);font-weight:600}
+details.tblx{margin-top:14px}
+details.tblx>summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:560;
+  list-style:none;display:inline-flex;align-items:center;gap:7px;padding:6px 10px;
+  border:1px solid var(--hair);border-radius:8px;background:var(--surface)}
+details.tblx>summary::-webkit-details-marker{display:none}
+details.tblx>summary::before{content:"▸";color:var(--muted);font-size:11px}
+details.tblx[open]>summary::before{content:"▾"}
+details.tblx>div{margin-top:12px}
+
+/* ---- analysis ---- */
+.findings{display:grid;gap:14px}
+.finding{background:var(--surface);border:1px solid var(--hair);border-radius:14px;
+  padding:18px 20px;border-left:3px solid var(--muted)}
+.finding.f-good{border-left-color:var(--good)}
+.finding.f-warn{border-left-color:var(--warn)}
+.finding.f-ser{border-left-color:var(--serious)}
+.finding.f-crit{border-left-color:var(--crit)}
+.finding .tagrow{display:flex;align-items:center;gap:9px;margin-bottom:7px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:640;letter-spacing:.05em;text-transform:uppercase;
+  padding:3px 8px;border-radius:999px;border:1px solid var(--hair);color:var(--ink2)}
+.tag.t-good{color:var(--good-ink);border-color:color-mix(in srgb,var(--good) 40%,transparent)}
+.tag.t-warn{color:var(--ink2);border-color:color-mix(in srgb,var(--warn) 55%,transparent)}
+.tag.t-ser{color:var(--ink2);border-color:color-mix(in srgb,var(--serious) 55%,transparent)}
+.tag.t-crit{color:var(--crit-ink);border-color:color-mix(in srgb,var(--crit) 45%,transparent)}
+.finding p{margin:0;font-size:14px}
+.finding p + p{margin-top:8px}
+.finding .num{font-variant-numeric:tabular-nums;font-weight:620;color:var(--ink)}
+
+ol.actions{margin:0;padding-left:22px;counter-reset:none}
+ol.actions li{margin-bottom:12px;color:var(--ink2);font-size:14.5px}
+ol.actions li strong{color:var(--ink);font-weight:620}
+ul.plain{margin:0;padding-left:20px}
+ul.plain li{color:var(--ink2);margin-bottom:7px;font-size:14px}
+
+.note{font-size:12.5px;color:var(--muted);max-width:78ch;margin-top:10px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--hair);
+  font-size:12.5px;color:var(--muted)}
+@media (max-width:640px){ .wrap{padding:28px 16px 72px} }
+</style>
+
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">Weekly Purchase Orders · boekjaar 2026</p>
+  <h1>Sales-analyse per periode</h1>
+  <p class="lede">Boekjaar 2026 tot en met week 33, afgezet tegen 2025, 2024 en de langere reeks vanaf 2017.
+  Alle bedragen in USD, op basis van wekelijkse purchase orders uit het bronbestand.</p>
+</header>
+
+<section id="kpi" style="margin-top:28px">
+  <div class="kpis" id="kpiRow"></div>
+  <p class="note">Vergelijkingen zijn <strong>like-for-like</strong>: overal week 1 t/m 33, zodat 2026 niet
+  tegen volledige jaren wordt afgezet.</p>
+</section>
+
+<section id="trend">
+  <div class="sec-head">
+    <p class="eyebrow">1 · Weekverloop</p>
+    <h2>Orderinstroom per week</h2>
+    <p>De ruwe weekreeks is volatiel — de 8-weeks voortschrijdend gemiddelde laat de onderliggende trend zien.</p>
+  </div>
+  <div class="card chart-card">
+    <div class="chart-head">
+      <div><h3>Purchase orders per week — 2024 / 2025 / 2026</h3>
+      <p class="chart-sub" id="trendSub"></p></div>
+      <div style="display:flex;gap:6px" role="group" aria-label="Weergave">
+        <button class="tgl on" data-mode="raw" type="button">Per week</button>
+        <button class="tgl" data-mode="roll" type="button">8-weeks gemiddelde</button>
+      </div>
+    </div>
+    <div class="legend" id="trendLeg"></div>
+    <div class="chart" id="c1"></div>
+  </div>
+</section>
+
+<section id="periods">
+  <div class="sec-head">
+    <p class="eyebrow">2 · Perioden van 4 weken</p>
+    <h2>Sales per periode en groei</h2>
+    <p>Perioden dempen de weekruis en maken de groeicurve leesbaar. De grafiek toont de acht volledige
+    perioden; week 33 staat als losse regel (P9) in de tabel, omdat één week niet met vier vergelijkbaar is.</p>
+  </div>
+  <div class="card chart-card">
+    <div class="chart-head"><div><h3>Omzet per 4-weekse periode</h3>
+      <p class="chart-sub">P1 t/m P8 — de acht volledige perioden (week 1–32). Het groeipercentage boven elke groep is 2026 vs. 2025.</p></div></div>
+    <div class="legend" id="perLeg"></div>
+    <div class="chart" id="c2"></div>
+  </div>
+  <div class="card">
+    <div class="tbl-wrap">
+      <table id="perTbl">
+        <caption>Sales per 4-weekse periode, met groei 2026 vs. 2025 en vs. 2024</caption>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="growth">
+  <div class="sec-head">
+    <p class="eyebrow">3 · Groei</p>
+    <h2>Groei per week ten opzichte van 2025</h2>
+    <p>Elke staaf is één week 2026 tegen dezelfde week 2025. Vier van de vijf negatieve weken liggen
+    aaneengesloten in week 12 t/m 16.</p>
+  </div>
+  <div class="card chart-card">
+    <div class="chart-head"><div><h3>YoY-groei per week (2026 vs. 2025)</h3>
+      <p class="chart-sub" id="growthSub"></p></div></div>
+    <div class="legend" id="growLeg"></div>
+    <div class="chart" id="c3"></div>
+  </div>
+</section>
+
+<section id="cum">
+  <div class="sec-head">
+    <p class="eyebrow">4 · Cumulatief</p>
+    <h2>Cumulatieve omzet en de voorsprong op vorig jaar</h2>
+    <p>De afstand tussen de lijnen is het bedrag dat 2026 voorloopt. Die afstand groeit door het jaar heen.</p>
+  </div>
+  <div class="card chart-card">
+    <div class="chart-head"><div><h3>Cumulatieve sales, week 1 → 52</h3>
+      <p class="chart-sub" id="cumSub"></p></div></div>
+    <div class="legend" id="cumLeg"></div>
+    <div class="chart" id="c4"></div>
+  </div>
+</section>
+
+<section id="years">
+  <div class="sec-head">
+    <p class="eyebrow">5 · Meerjarenbeeld</p>
+    <h2>Jaartotalen 2017 – 2026</h2>
+    <p>Volledige boekjaren, plus de prognose voor 2026 op basis van het seizoenpatroon van 2025.</p>
+  </div>
+  <div class="card chart-card">
+    <div class="chart-head"><div><h3>Omzet per boekjaar</h3>
+      <p class="chart-sub">2026 is een prognose (gearceerd), gebaseerd op het YTD-tempo × seizoenpatroon 2025</p></div></div>
+    <div class="chart" id="c5"></div>
+  </div>
+  <div class="card">
+    <div class="tbl-wrap"><table id="yrTbl">
+      <caption>Jaartotalen, YTD week 1–33 en groei</caption></table></div>
+  </div>
+</section>
+
+<section id="quarters">
+  <div class="sec-head">
+    <p class="eyebrow">6 · Kwartalen</p>
+    <h2>Kwartaalvergelijking</h2>
+    <p>Kwartalen van 13 weken. K3 2026 telt pas 7 van de 13 weken en is dus niet volledig.</p>
+  </div>
+  <div class="card">
+    <div class="tbl-wrap"><table id="qTbl">
+      <caption>Sales per kwartaal (13 weken), 2022 – 2026</caption></table></div>
+  </div>
+</section>
+
+<section id="analysis">
+  <div class="sec-head">
+    <p class="eyebrow">7 · CFO-analyse</p>
+    <h2>Wat de cijfers zeggen</h2>
+    <p>Zeven observaties met de cijfers erbij: wat sterk is, wat een verklaring nodig heeft,
+    en wat er in deze data ontbreekt.</p>
+  </div>
+  <div class="findings" id="findings"></div>
+</section>
+
+<section id="forecast">
+  <div class="sec-head">
+    <p class="eyebrow">8 · Prognose</p>
+    <h2>Landingszone boekjaar 2026</h2>
+    <p>Drie methoden, alle drie op dezelfde 33 weken realisatie. De spreiding is de onzekerheidsmarge.</p>
+  </div>
+  <div class="card">
+    <div class="tbl-wrap"><table id="fcTbl">
+      <caption>Prognose volledig boekjaar 2026</caption></table></div>
+    <p class="note">Alle drie de methoden landen tussen $14,9 mln en $15,5 mln. Het midden — circa
+    <strong>$15,0 mln, +18,6% op 2025</strong> — is de meest verdedigbare planningsaanname. Voor de tweede
+    jaarhelft geldt dat 19 van de 52 weken nog moeten worden gerealiseerd; dat is ruim 30% van het jaar.</p>
+  </div>
+</section>
+
+<section id="actions">
+  <div class="sec-head">
+    <p class="eyebrow">9 · Aanbevelingen</p>
+    <h2>Wat ik als CFO nu zou doen</h2>
+  </div>
+  <div class="card">
+    <ol class="actions" id="actionList"></ol>
+  </div>
+</section>
+
+<section id="method">
+  <div class="sec-head">
+    <p class="eyebrow">Verantwoording</p>
+    <h2>Bron, definities en beperkingen</h2>
+  </div>
+  <div class="card">
+    <ul class="plain" id="methodList"></ul>
+  </div>
+  <details class="tblx">
+    <summary>Volledige weekdata tonen (week 1 – 52, 2022 – 2026)</summary>
+    <div class="card"><div class="tbl-wrap"><table id="wkTbl">
+      <caption>Purchase orders per week, per boekjaar</caption></table></div></div>
+  </details>
+</section>
+
+<footer id="foot"></footer>
+</div>
+
+<script>
+const DATA = {"cur":33,"weekly":{"2017":[218.0,171.0,415.0,715.0,194.0,1225.0,1510.0,3562.0,4901.0,3756.0,2331.0,6857.0,6261.0,12974.0,12114.0,11186.0,12268.0,9519.0,9678.0,9999.0,7847.0,9905.0,8272.0,10629.0,7200.0,8463.0,9732.0,10281.0,12850.0,20768.0,14283.0,14222.0,12373.0,14986.0,7451.0,12972.0,17125.0,16707.0,22668.0,22215.0,17064.0,19924.0,26075.0,15788.0,13234.0,7236.0,16465.0,13142.0,10749.0,6088.0,4340.0,22568.0],"2018":[28405.0,50797.0,12237.0,24951.0,22253.0,26256.0,10795.0,13803.0,18405.0,20564.0,30862.0,29790.0,23080.0,40593.0,46482.0,38354.0,34069.0,51815.0,41906.0,46639.0,43641.0,44953.0,48111.0,33368.0,35089.0,29484.0,24071.0,34868.0,29906.0,40307.0,34088.0,28935.0,35233.0,41981.0,33019.0,45603.0,47800.0,37474.0,40978.0,40224.0,40618.0,39471.0,40437.0,43985.0,22594.0,27663.0,24602.0,19802.0,21444.0,17927.0,17436.0,11650.0],"2019":[38657.0,37093.0,32574.0,26092.0,37509.0,35138.0,14028.0,21381.0,23011.0,18535.0,24219.0,30478.0,41107.0,36535.0,40808.0,45778.0,44744.0,82403.0,40445.0,55930.0,55485.0,50167.0,42958.0,44866.0,38152.0,29644.0,28619.0,36214.0,31673.0,38884.0,37394.0,33341.0,40501.0,37199.0,40010.0,39891.0,54167.0,58013.0,50699.0,49892.0,51109.0,39706.0,33736.0,41872.0,40689.0,32657.0,20893.0,21690.0,32342.0,28440.0,21548.0,17997.0],"2020":[28488.0,37213.0,38218.0,27322.0,33461.0,38024.0,20327.0,28369.0,23801.0,30529.0,14248.0,3791.0,10886.0,26547.0,30084.0,52880.0,82589.0,125140.0,21133.0,52201.0,34285.0,41000.0,36491.0,45981.0,43213.0,40468.0,34648.0,43085.0,47919.0,50107.0,43204.0,39217.0,58866.0,53038.0,49699.0,57567.0,50612.0,76964.0,67436.0,68195.0,66415.0,49455.0,43504.0,50591.0,37855.0,51637.0,33777.0,30571.0,42745.0,40876.0,34079.0,22479.0],"2021":[114736.0,99851.0,84547.0,60780.0,41540.0,25770.0,30701.0,43974.0,48705.0,45058.0,64877.0,108611.0,111590.0,123256.0,113836.0,131085.0,99390.0,71112.0,122462.0,119772.0,98930.0,107342.0,97455.0,87989.0,64473.0,60010.0,72010.0,94896.0,92561.0,111651.0,91802.0,101955.0,113850.0,163299.0,153929.0,197261.0,184599.0,188805.0,158606.0,164865.0,142700.0,115272.0,112416.0,101087.0,87997.0,72742.0,51813.0,84807.0,89872.0,59154.0,66022.0,114347.0],"2022":[150496.7,171026.89,144061.76,148882.67,114726.19,54115.64,77115.61,102289.49,106813.42,142750.92,157351.92,154992.0,155328.0,205082.65,237349.43,286208.1,264516.0,186717.7,251104.93,249854.96,195538.0,169432.33,160946.26,97888.43,91959.11,95597.49,141063.89,157666.0,166574.0,155693.0,147562.0,181589.0,206319.0,251331.0,183798.0,235683.0,256217.0,232305.0,243539.0,225957.0,244944.0,215926.0,207735.0,182845.0,182264.0,152233.0,118355.0,152246.0,119693.0,95815.0,68761.0,122667.0],"2023":[231176.0,309978.0,221530.0,187796.0,123033.0,75685.0,109509.0,118629.0,142576.0,171885.0,159350.0,188279.0,196047.0,245889.0,335659.0,320648.0,324959.0,272377.0,206775.0,289588.0,200845.0,224043.0,178218.0,192023.0,154803.0,130685.0,148992.0,151887.0,152222.0,139601.0,164252.0,179512.0,186546.0,232998.0,211556.0,225903.0,209981.0,231511.0,221548.0,205117.0,189867.0,160510.42,184714.8,164340.0,125876.0,117534.0,91998.0,116249.0,86891.0,99663.0,146196.0,113163.0],"2024":[153405.0,260612.0,153673.0,185586.31,169746.0,89810.0,89591.0,137175.0,139196.0,146402.0,166290.0,178810.0,205378.0,325932.0,278907.0,266703.0,319121.0,258233.0,212206.0,257261.0,223367.0,181515.0,204480.0,201294.0,164847.0,131884.0,143163.0,146823.0,155042.0,151402.0,158809.0,184977.0,187931.0,231235.0,237036.0,256176.0,254537.0,249749.0,236368.0,221271.0,195823.0,178593.0,198089.0,166832.0,133915.0,129179.0,119591.0,149268.0,135367.0,216077.0,130208.0,97209.83],"2025":[142368.0,310207.49,220015.85,195056.8,194230.05,165058.16,99678.62,170527.41,171989.03,183662.33,241731.51,271092.38,300085.89,469717.65,505983.0,471137.85,354097.0,275164.61,233292.81,306092.03,307894.31,282997.29,257381.12,236687.19,220002.19,188154.44,205911.47,192880.0,189701.81,187426.92,220829.74,226038.79,258397.99,261670.39,295019.14,286338.73,324130.91,358917.78,303737.72,329977.96,260419.44,268168.42,196842.15,218876.81,194680.51,188302.0,175852.0,153280.0,171218.0,168254.0,153117.0,85882.0],"2026":[163556.0,267169.64,327391.75,235539.8,247615.27,225487.98,115768.98,212879.13,199151.35,276874.35,331092.5,270658.82,307810.57,331243.29,427436.32,434026.36,457402.17,438364.27,351970.81,450209.09,388477.67,332446.08,338518.28,267666.09,237910.07,254100.16,243115.3,228594.44,281135.54,219804.79,265145.3,282164.39,380122.52,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},"fy":{"2017":543476.0,"2018":1688818.0,"2019":1946913.0,"2020":2211230.0,"2021":5166170.0,"2022":8820927.49,"2023":9570613.22,"2024":9766095.14,"2025":12650176.69},"ytd":{"2017":256679.0,"2018":1074110.0,"2019":1234363.0,"2020":1283735.0,"2021":2856577.0,"2022":5328613.49,"2023":6434997.0,"2024":6229571.31,"2025":8255491.73,"2026":9790849.08},"periods":[{"label":"P1","weeks":"wk 1\u20134","a":1,"b":4,"2023":950480.0,"2024":753276.31,"2025":867648.14,"2026":993657.19,"yoy":14.5,"yoy2":31.9,"yoy25":15.2},{"label":"P2","weeks":"wk 5\u20138","a":5,"b":8,"2023":426856.0,"2024":486322.0,"2025":629494.24,"2026":801751.36,"yoy":27.4,"yoy2":64.9,"yoy25":29.4},{"label":"P3","weeks":"wk 9\u201312","a":9,"b":12,"2023":662090.0,"2024":630698.0,"2025":868475.25,"2026":1077777.02,"yoy":24.1,"yoy2":70.9,"yoy25":37.7},{"label":"P4","weeks":"wk 13\u201316","a":13,"b":16,"2023":1098243.0,"2024":1076920.0,"2025":1746924.39,"2026":1500516.54,"yoy":-14.1,"yoy2":39.3,"yoy25":62.2},{"label":"P5","weeks":"wk 17\u201320","a":17,"b":20,"2023":1093699.0,"2024":1046821.0,"2025":1168646.45,"2026":1697946.34,"yoy":45.3,"yoy2":62.2,"yoy25":11.6},{"label":"P6","weeks":"wk 21\u201324","a":21,"b":24,"2023":795129.0,"2024":810656.0,"2025":1084959.91,"2026":1327108.12,"yoy":22.3,"yoy2":63.7,"yoy25":33.8},{"label":"P7","weeks":"wk 25\u201328","a":25,"b":28,"2023":586367.0,"2024":586717.0,"2025":806948.1,"2026":963719.97,"yoy":19.4,"yoy2":64.3,"yoy25":37.5},{"label":"P8","weeks":"wk 29\u201332","a":29,"b":32,"2023":635587.0,"2024":650230.0,"2025":823997.26,"2026":1048250.02,"yoy":27.2,"yoy2":61.2,"yoy25":26.7},{"label":"P9*","weeks":"wk 33 (deel)","a":33,"b":33,"2023":186546.0,"2024":187931.0,"2025":258397.99,"2026":380122.52,"yoy":47.1,"yoy2":102.3,"yoy25":37.5}],"quarters":[{"label":"K1","weeks":"wk 1\u201313","note":"","2022":1679951.21,"2023":2235473.0,"2024":2075674.31,"2025":2665703.52,"2026":3180996.14,"yoy":19.3,"yoy25":28.4,"yoy24":-7.1},{"label":"K2","weeks":"wk 14\u201326","note":"","2022":2492195.39,"2023":3076512.0,"2024":3025750.0,"2025":4108601.49,"2026":4709770.66,"yoy":14.6,"yoy25":35.8,"yoy24":-1.6},{"label":"K3 (ytd)","weeks":"wk 27\u201333","note":"7 v/d 13 weken","2022":1156466.89,"2023":1123012.0,"2024":1128147.0,"2025":1481186.72,"2026":1900082.28,"yoy":28.3,"yoy25":31.3,"yoy24":0.5}],"ytdrows":[{"year":2017,"ytd":256679.0,"yoy":null,"fy":543476.0,"share":47.2},{"year":2018,"ytd":1074110.0,"yoy":318.5,"fy":1688818.0,"share":63.6},{"year":2019,"ytd":1234363.0,"yoy":14.9,"fy":1946913.0,"share":63.4},{"year":2020,"ytd":1283735.0,"yoy":4.0,"fy":2211230.0,"share":58.1},{"year":2021,"ytd":2856577.0,"yoy":122.5,"fy":5166170.0,"share":55.3},{"year":2022,"ytd":5328613.49,"yoy":86.5,"fy":8820927.49,"share":60.4},{"year":2023,"ytd":6434997.0,"yoy":20.8,"fy":9570613.22,"share":67.2},{"year":2024,"ytd":6229571.31,"yoy":-3.2,"fy":9766095.14,"share":63.8},{"year":2025,"ytd":8255491.73,"yoy":32.5,"fy":12650176.69,"share":65.3},{"year":2026,"ytd":9790849.08,"yoy":18.6,"fy":null,"share":null}],"yoyWeek":[14.9,-13.9,48.8,20.8,27.5,36.6,16.1,24.8,15.8,50.8,37.0,-0.2,2.6,-29.5,-15.5,-7.9,29.2,59.3,50.9,47.1,26.2,17.5,31.5,13.1,8.1,35.0,18.1,18.5,48.2,17.3,20.1,24.8,47.1],"roll8":{"2024":[153405.0,207008.5,189230.0,188319.1,184604.5,168805.4,157489.0,154949.8,153173.7,138897.4,140474.5,139627.5,144081.5,173596.8,197261.2,213452.2,235942.9,249921.8,255661.2,265467.6,267716.2,249664.1,240360.8,232184.6,212900.4,197106.8,188476.4,174671.6,166131.0,162366.9,156658.0,154618.4,157503.9,169922.8,181656.9,195326.0,207762.9,220056.2,229751.1,234287.9,235274.4,228694.1,223825.8,212657.8,197580.0,182508.8,167911.6,158911.2,151354.2,156039.8,147554.6,138851.9],"2025":[142368.0,226287.7,224197.1,216912.0,212375.6,204489.4,189516.4,187142.8,190845.4,175027.3,177741.7,187246.2,200478.2,238560.6,289348.7,326925.0,349688.5,361126.2,360071.4,364446.4,365422.4,342082.4,311007.1,281700.8,264938.9,254062.7,250640.0,236488.5,221714.4,209768.1,205199.2,203868.2,208667.6,217857.1,228995.6,240677.9,257481.6,278917.9,289281.4,302273.8,302526.5,303338.8,291066.6,282633.9,266452.6,245125.6,229139.9,207052.7,195902.5,183413.2,177947.5,161323.2],"2026":[163556.0,215362.8,252705.8,248414.3,248254.5,244460.1,226075.6,224426.1,228875.5,230088.6,230551.2,234941.0,242465.5,255684.9,294643.3,322286.7,354568.0,374754.3,377364.1,399807.9,409891.2,410041.6,398926.8,378131.8,350695.3,327662.3,314055.3,286353.5,272935.7,258855.6,249684.0,251496.2,269272.8,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},"cum":{"2023":[231176.0,541154.0,762684.0,950480.0,1073513.0,1149198.0,1258707.0,1377336.0,1519912.0,1691797.0,1851147.0,2039426.0,2235473.0,2481362.0,2817021.0,3137669.0,3462628.0,3735005.0,3941780.0,4231368.0,4432213.0,4656256.0,4834474.0,5026497.0,5181300.0,5311985.0,5460977.0,5612864.0,5765086.0,5904687.0,6068939.0,6248451.0,6434997.0,6667995.0,6879551.0,7105454.0,7315435.0,7546946.0,7768494.0,7973611.0,8163478.0,8323988.4,8508703.2,8673043.2,8798919.2,8916453.2,9008451.2,9124700.2,9211591.2,9311254.2,9457450.2,9570613.2],"2024":[153405.0,414017.0,567690.0,753276.3,923022.3,1012832.3,1102423.3,1239598.3,1378794.3,1525196.3,1691486.3,1870296.3,2075674.3,2401606.3,2680513.3,2947216.3,3266337.3,3524570.3,3736776.3,3994037.3,4217404.3,4398919.3,4603399.3,4804693.3,4969540.3,5101424.3,5244587.3,5391410.3,5546452.3,5697854.3,5856663.3,6041640.3,6229571.3,6460806.3,6697842.3,6954018.3,7208555.3,7458304.3,7694672.3,7915943.3,8111766.3,8290359.3,8488448.3,8655280.3,8789195.3,8918374.3,9037965.3,9187233.3,9322600.3,9538677.3,9668885.3,9766095.1],"2025":[142368.0,452575.5,672591.3,867648.1,1061878.2,1226936.3,1326615.0,1497142.4,1669131.4,1852793.7,2094525.2,2365617.6,2665703.5,3135421.2,3641404.2,4112542.0,4466639.0,4741803.6,4975096.4,5281188.5,5589082.8,5872080.1,6129461.2,6366148.4,6586150.6,6774305.0,6980216.5,7173096.5,7362798.3,7550225.2,7771055.0,7997093.7,8255491.7,8517162.1,8812181.3,9098520.0,9422650.9,9781568.7,10085306.4,10415284.4,10675703.8,10943872.2,11140714.4,11359591.2,11554271.7,11742573.7,11918425.7,12071705.7,12242923.7,12411177.7,12564294.7,12650176.7],"2026":[163556.0,430725.6,758117.4,993657.2,1241272.5,1466760.4,1582529.4,1795408.5,1994559.9,2271434.2,2602526.8,2873185.6,3180996.1,3512239.4,3939675.7,4373702.1,4831104.3,5269468.5,5621439.4,6071648.4,6460126.1,6792572.2,7131090.5,7398756.6,7636666.6,7890766.8,8133882.1,8362476.5,8643612.1,8863416.9,9128562.2,9410726.6,9790849.1,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},"stats":{"mean26":296692,"mean25":250166,"mean24":188775,"cv26":28.2,"cv25":36.4,"cv24":30.3,"min26":115769,"minwk":7,"max26":457402,"maxwk":17,"med26":276874,"med25":226039,"negweeks":5,"last8":2154182.44,"last8_25":1669341.16,"prev8":2805562.36,"last8yoy":29.0,"last8avg":269273},"fc":{"A":15002858,"B":14907032,"C":15461921,"fy25":12650176.69,"ratio":1.186,"rest25":4394684.96,"gA":18.6,"gB":17.8,"gC":22.2},"canc":{"perweek":14977.2,"wk26":27100.0,"ytd":146918.0,"adjNote":true},"h1":{"2022":4172146.6,"2023":5311985.0,"2024":5101424.31,"2025":6774305.01,"2026":7890766.8},"monthly":{"labels":["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"],"2021":[178340,325675,228879,538046,428170,390375,384284,478657,790233,623058,393345,293671],"2022":[407790,629186,493169,1006872,1022052,554765,558670,812634,1007280,1076245,691585,353909],"2023":[347213,1177645,572393,731562,1652368,893705,534660,798015,874749,993412,625577,325693]}};
+
+/* ---------- helpers ---------- */
+const NL = 'nl-NL';
+const fmt0 = n => n==null ? '–' : Math.round(n).toLocaleString(NL);
+const fmtM = n => n==null ? '–' : '$ ' + (n/1e6).toLocaleString(NL,{minimumFractionDigits:2,maximumFractionDigits:2}) + ' mln';
+const fmtK = n => n==null ? '–' : '$ ' + Math.round(n/1000).toLocaleString(NL) + 'k';
+const fmtU = n => n==null ? '–' : '$ ' + Math.round(n).toLocaleString(NL);
+const pct  = (n,d=1) => n==null ? '–' : (n>0?'+':'') + n.toLocaleString(NL,{minimumFractionDigits:d,maximumFractionDigits:d}) + '%';
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const el = (t,a,h)=>{const e=document.createElement(t); if(a) for(const k in a) e.setAttribute(k,a[k]); if(h!=null) e.innerHTML=h; return e;};
+const SVGNS='http://www.w3.org/2000/svg';
+const sv = (t,a)=>{const e=document.createElementNS(SVGNS,t); for(const k in a) e.setAttribute(k,a[k]); return e;};
+const CUR = DATA.cur;
+const COL = {2026:'--s1', 2025:'--s2', 2024:'--s3'};
+
+/* ---------- KPI tiles ---------- */
+(function(){
+  const S=DATA.stats, F=DATA.fc;
+  const ytd26=DATA.ytd['2026'], ytd25=DATA.ytd['2025'];
+  const gy=((ytd26/ytd25)-1)*100;
+  const ytd24=DATA.ytd['2024'];
+  const g2=((ytd26/ytd24)-1)*100;
+  const tiles=[
+    {lbl:`Sales YTD 2026 · week 1–${CUR}`, val:fmtM(ytd26),
+     sub:`2025: ${fmtM(ytd25)}`},
+    {lbl:'Groei YTD vs. 2025', val:pct(Math.round(gy*10)/10), cls:'up',
+     sub:`+${fmtM(ytd26-ytd25)} · ${pct(Math.round(g2*10)/10)} op 2024`},
+    {lbl:'Gemiddelde week 2026', val:fmtK(S.mean26),
+     sub:`2025: ${fmtK(S.mean25)} · 2024: ${fmtK(S.mean24)}`},
+    {lbl:'Prognose boekjaar 2026', val:fmtM(F.A),
+     sub:`${pct(F.gA)} · band 14,9 – 15,5 mln`}
+  ];
+  const row=document.getElementById('kpiRow');
+  tiles.forEach(t=>{
+    row.appendChild(el('div',{class:'kpi'},
+      `<div class="lbl">${t.lbl}</div><div class="val ${t.cls||''}">${t.val}</div>
+       <div class="sub">${t.sub}</div>`));
+  });
+})();
+
+/* ---------- generic chart scaffolding ---------- */
+function mkSvg(host, w, h){
+  host.innerHTML='';
+  const svg=sv('svg',{viewBox:`0 0 ${w} ${h}`,role:'img'});
+  host.appendChild(svg);
+  let tip=host.querySelector('.tip');
+  if(!tip){tip=el('div',{class:'tip'}); host.appendChild(tip);}
+  return {svg,tip};
+}
+function showTip(host,tip,x,y,html){
+  tip.innerHTML=html; tip.style.opacity=1;
+  const hw=host.clientWidth, tw=tip.offsetWidth;
+  let left=x+14; if(left+tw>hw-4) left=x-tw-14; if(left<0) left=4;
+  tip.style.left=left+'px'; tip.style.top=Math.max(4,y-10)+'px';
+}
+function niceTicks(max,n=5){
+  if(!(max>0)) return [0,1];
+  const raw=max/n, mag=Math.pow(10,Math.floor(Math.log10(raw)));
+  const step=[1,2,2.5,3,4,5,10].map(m=>m*mag).find(s=>s>=raw)||10*mag;
+  const top=Math.ceil(max/step)*step;                 // the top tick must cover the data
+  const out=[]; for(let i=0;i<=Math.round(top/step);i++) out.push(i*step);
+  return out;
+}
+function legend(node, items){
+  node.innerHTML='';
+  items.forEach(i=>node.appendChild(el('span',{},
+    `<i class="swatch ${i.line?'line':''}" style="background:${i.c}"></i>${i.t}`)));
+}
+
+/* ---------- 1. weekly line chart ---------- */
+let trendMode='raw';
+function drawTrend(){
+  const host=document.getElementById('c1');
+  const W=host.clientWidth||880, H=Math.max(280,Math.min(400,W*0.44));
+  const m={t:14,r:16,b:34,l:58};
+  const {svg,tip}=mkSvg(host,W,H);
+  const src = trendMode==='raw' ? DATA.weekly : DATA.roll8;
+  const yrs=[2024,2025,2026];
+  const series=yrs.map(y=>({y,c:cssv(COL[y]),v:(src[String(y)]||[]).slice(0,CUR)}));
+  const max=Math.max(...series.flatMap(s=>s.v.filter(v=>v!=null)));
+  const ticks=niceTicks(max); const top=ticks[ticks.length-1];
+  const X=i=>m.l+(i/(CUR-1))*(W-m.l-m.r);
+  const Y=v=>H-m.b-(v/top)*(H-m.t-m.b);
+
+  ticks.forEach(t=>{
+    svg.appendChild(sv('line',{x1:m.l,x2:W-m.r,y1:Y(t),y2:Y(t),stroke:cssv('--grid'),'stroke-width':1}));
+    svg.appendChild(Object.assign(sv('text',{x:m.l-10,y:Y(t)+4,'text-anchor':'end',
+      'font-size':11,fill:cssv('--muted'),'font-variant-numeric':'tabular-nums'}),
+      {textContent:t===0?'0':'$'+(t/1000).toLocaleString(NL)+'k'}));
+  });
+  svg.appendChild(sv('line',{x1:m.l,x2:W-m.r,y1:H-m.b,y2:H-m.b,stroke:cssv('--axis'),'stroke-width':1}));
+  for(let wk=1;wk<=CUR;wk+=4){
+    svg.appendChild(Object.assign(sv('text',{x:X(wk-1),y:H-m.b+18,'text-anchor':'middle',
+      'font-size':11,fill:cssv('--muted')}),{textContent:'wk '+wk}));
+  }
+  series.forEach(s=>{
+    const d=s.v.map((v,i)=>(v==null?null:`${i===0?'M':'L'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`))
+      .filter(Boolean).join(' ');
+    svg.appendChild(sv('path',{d,fill:'none',stroke:s.c,'stroke-width':2,
+      'stroke-linejoin':'round','stroke-linecap':'round'}));
+    const li=s.v.length-1;
+    if(s.v[li]!=null){
+      svg.appendChild(sv('circle',{cx:X(li),cy:Y(s.v[li]),r:4.5,fill:s.c,
+        stroke:cssv('--surface'),'stroke-width':2}));
+    }
+  });
+  // crosshair
+  const cross=sv('line',{y1:m.t,y2:H-m.b,stroke:cssv('--axis'),'stroke-width':1,opacity:0});
+  svg.appendChild(cross);
+  const dots=series.map(s=>{const c=sv('circle',{r:5,fill:s.c,stroke:cssv('--surface'),
+    'stroke-width':2,opacity:0}); svg.appendChild(c); return c;});
+  const hit=sv('rect',{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:'transparent'});
+  svg.appendChild(hit);
+  function move(ev){
+    const r=svg.getBoundingClientRect();
+    const px=((ev.touches?ev.touches[0].clientX:ev.clientX)-r.left)*(W/r.width);
+    let i=Math.round((px-m.l)/((W-m.l-m.r)/(CUR-1)));
+    i=Math.max(0,Math.min(CUR-1,i));
+    cross.setAttribute('x1',X(i)); cross.setAttribute('x2',X(i)); cross.setAttribute('opacity',1);
+    let rows='';
+    series.forEach((s,k)=>{
+      const v=s.v[i];
+      if(v==null){dots[k].setAttribute('opacity',0); return;}
+      dots[k].setAttribute('cx',X(i)); dots[k].setAttribute('cy',Y(v)); dots[k].setAttribute('opacity',1);
+      rows+=`<div class="r"><span class="k"><i class="swatch" style="background:${s.c}"></i>${s.y}</span><b>${fmtU(v)}</b></div>`;
+    });
+    const a=series[2].v[i], b=series[1].v[i];
+    if(a!=null&&b!=null) rows+=`<div class="r" style="margin-top:5px;padding-top:5px;border-top:1px solid ${cssv('--hair')}"><span class="k">2026 vs 2025</span><b class="${a>=b?'up':'down'}">${pct(Math.round((a/b-1)*1000)/10)}</b></div>`;
+    const rr=host.getBoundingClientRect();
+    showTip(host,tip,X(i)*(rr.width/W),m.t+8,`<div class="t">Week ${i+1}</div>${rows}`);
+  }
+  hit.addEventListener('mousemove',move);
+  hit.addEventListener('touchmove',e=>{move(e);e.preventDefault();},{passive:false});
+  hit.addEventListener('mouseleave',()=>{tip.style.opacity=0;cross.setAttribute('opacity',0);
+    dots.forEach(d=>d.setAttribute('opacity',0));});
+  legend(document.getElementById('trendLeg'),
+    series.slice().reverse().map(s=>({c:s.c,t:String(s.y),line:true})));
+  document.getElementById('trendSub').textContent = trendMode==='raw'
+    ? `Week 1 t/m ${CUR} · piek 2026 in week ${DATA.stats.maxwk} (${fmtU(DATA.stats.max26)}), dal in week ${DATA.stats.minwk} (${fmtU(DATA.stats.min26)})`
+    : `8-weeks voortschrijdend gemiddelde · onderliggende trend zonder weekruis`;
+}
+document.querySelectorAll('.tgl').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tgl').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); trendMode=b.dataset.mode; drawTrend();
+}));
+
+/* ---------- 2. grouped bars per period ---------- */
+function drawPeriods(){
+  const host=document.getElementById('c2');
+  const W=host.clientWidth||880, H=Math.max(300,Math.min(400,W*0.45));
+  const m={t:22,r:14,b:48,l:58};
+  const {svg,tip}=mkSvg(host,W,H);
+  // only the complete 4-week periods go in the chart; the partial period stays in the table
+  const P=DATA.periods.filter(p=>p.b-p.a===3), yrs=[2024,2025,2026];
+  const max=Math.max(...P.flatMap(p=>yrs.map(y=>p[String(y)])));
+  const ticks=niceTicks(max); const top=ticks[ticks.length-1];
+  const Y=v=>H-m.b-(v/top)*(H-m.t-m.b);
+  const bw=(W-m.l-m.r)/P.length;
+  const gap=2, inner=bw*0.78, each=(inner-gap*2)/3;
+  const compact = bw < 64;
+
+  ticks.forEach(t=>{
+    svg.appendChild(sv('line',{x1:m.l,x2:W-m.r,y1:Y(t),y2:Y(t),stroke:cssv('--grid'),'stroke-width':1}));
+    svg.appendChild(Object.assign(sv('text',{x:m.l-10,y:Y(t)+4,'text-anchor':'end','font-size':11,
+      fill:cssv('--muted')}),{textContent:t===0?'0':'$'+(t/1e6).toLocaleString(NL,{maximumFractionDigits:1})+'M'}));
+  });
+  svg.appendChild(sv('line',{x1:m.l,x2:W-m.r,y1:H-m.b,y2:H-m.b,stroke:cssv('--axis'),'stroke-width':1}));
+
+  P.forEach((p,pi)=>{
+    const x0=m.l+pi*bw+(bw-inner)/2;
+    yrs.forEach((y,k)=>{
+      const v=p[String(y)], x=x0+k*(each+gap), h=Math.max(1,(H-m.b)-Y(v));
+      const r=sv('rect',{x:x.toFixed(1),y:Y(v).toFixed(1),width:each.toFixed(1),height:h.toFixed(1),
+        rx:Math.min(4,each/2),fill:cssv(COL[y])});
+      r.style.cursor='pointer';
+      const rows=yrs.slice().reverse().map(yy=>
+        `<div class="r"><span class="k"><i class="swatch" style="background:${cssv(COL[yy])}"></i>${yy}</span><b>${fmtU(p[String(yy)])}</b></div>`).join('')
+        +`<div class="r" style="margin-top:5px;padding-top:5px;border-top:1px solid ${cssv('--hair')}"><span class="k">2026 vs 2025</span><b class="${p.yoy>=0?'up':'down'}">${pct(p.yoy)}</b></div>`
+        +`<div class="r"><span class="k">2026 vs 2024</span><b class="${p.yoy2>=0?'up':'down'}">${pct(p.yoy2)}</b></div>`;
+      r.addEventListener('mouseenter',ev=>{
+        const rr=host.getBoundingClientRect(), br=r.getBoundingClientRect();
+        showTip(host,tip,br.left-rr.left+br.width/2,br.top-rr.top,
+          `<div class="t">${p.label} · ${p.weeks}</div>${rows}`);
+      });
+      r.addEventListener('mouseleave',()=>tip.style.opacity=0);
+      svg.appendChild(r);
+    });
+    svg.appendChild(Object.assign(sv('text',{x:m.l+pi*bw+bw/2,y:H-m.b+18,'text-anchor':'middle',
+      'font-size':11.5,fill:cssv('--ink2'),'font-weight':600}),{textContent:p.label}));
+    // below ~64px per group the week range and the growth label start colliding — the table carries them
+    if(!compact){
+      svg.appendChild(Object.assign(sv('text',{x:m.l+pi*bw+bw/2,y:H-m.b+32,'text-anchor':'middle',
+        'font-size':10,fill:cssv('--muted')}),{textContent:p.weeks.replace('wk ','')}));
+      // direct label: YoY placed above the tallest bar of the group so it never collides
+      const gmax=Math.max(...yrs.map(y=>p[String(y)]));
+      svg.appendChild(Object.assign(sv('text',{x:m.l+pi*bw+bw/2,y:Y(gmax)-7,'text-anchor':'middle',
+        'font-size':10.5,'font-weight':650,
+        fill: p.yoy>=0?cssv('--good-ink'):cssv('--crit-ink')}),{textContent:pct(p.yoy,0)}));
+    }
+  });
+  legend(document.getElementById('perLeg'),
+    [2026,2025,2024].map(y=>({c:cssv(COL[y]),t:String(y)})));
+}
+
+/* ---------- 3. YoY diverging bars ---------- */
+function drawGrowth(){
+  const host=document.getElementById('c3');
+  const W=host.clientWidth||880, H=Math.max(250,Math.min(340,W*0.38));
+  const m={t:20,r:14,b:34,l:52};
+  const {svg,tip}=mkSvg(host,W,H);
+  const v=DATA.yoyWeek;
+  const lo=Math.min(...v), hi=Math.max(...v);
+  const top=Math.ceil(hi/20)*20, bot=Math.floor(lo/20)*20;
+  const Y=p=>m.t+((top-p)/(top-bot))*(H-m.t-m.b);
+  const bw=(W-m.l-m.r)/CUR, bar=bw*0.68;
+  for(let t=bot;t<=top;t+=20){
+    svg.appendChild(sv('line',{x1:m.l,x2:W-m.r,y1:Y(t),y2:Y(t),
+      stroke:t===0?cssv('--axis'):cssv('--grid'),'stroke-width':1}));
+    svg.appendChild(Object.assign(sv('text',{x:m.l-10,y:Y(t)+4,'text-anchor':'end','font-size':11,
+      fill:cssv('--muted')}),{textContent:(t>0?'+':'')+t+'%'}));
+  }
+  v.forEach((p,i)=>{
+    const x=m.l+i*bw+(bw-bar)/2;
+    const y=p>=0?Y(p):Y(0), h=Math.max(1.5,Math.abs(Y(p)-Y(0)));
+    const r=sv('rect',{x:x.toFixed(1),y:y.toFixed(1),width:bar.toFixed(1),height:h.toFixed(1),
+      rx:Math.min(3,bar/2), fill: p>=0?cssv('--pos'):cssv('--neg')});
+    r.style.cursor='pointer';
+    r.addEventListener('mouseenter',()=>{
+      const rr=host.getBoundingClientRect(), br=r.getBoundingClientRect();
+      showTip(host,tip,br.left-rr.left+br.width/2,Math.max(6,br.top-rr.top-6),
+        `<div class="t">Week ${i+1}</div>
+         <div class="r"><span class="k">2026</span><b>${fmtU(DATA.weekly['2026'][i])}</b></div>
+         <div class="r"><span class="k">2025</span><b>${fmtU(DATA.weekly['2025'][i])}</b></div>
+         <div class="r" style="margin-top:5px;padding-top:5px;border-top:1px solid ${cssv('--hair')}"><span class="k">verschil</span><b class="${p>=0?'up':'down'}">${pct(p)}</b></div>`);
+    });
+    r.addEventListener('mouseleave',()=>tip.style.opacity=0);
+    svg.appendChild(r);
+    if(i%4===0) svg.appendChild(Object.assign(sv('text',{x:m.l+i*bw+bw/2,y:H-m.b+18,
+      'text-anchor':'middle','font-size':11,fill:cssv('--muted')}),{textContent:'wk '+(i+1)}));
+  });
+  legend(document.getElementById('growLeg'),
+    [{c:cssv('--pos'),t:'2026 boven 2025'},{c:cssv('--neg'),t:'2026 onder 2025'}]);
+  const avg=v.reduce((a,b)=>a+b,0)/v.length;
+  document.getElementById('growthSub').textContent =
+    `${v.length - DATA.stats.negweeks} van ${v.length} weken boven vorig jaar · ongewogen weekgemiddelde ${pct(Math.round(avg*10)/10)}`;
+}
+
+/* ---------- 4. cumulative lines ---------- */
+function drawCum(){
+  const host=document.getElementById('c4');
+  const W=host.clientWidth||880, H=Math.max(280,Math.min(380,W*0.42));
+  const m={t:16,r:60,b:34,l:56};
+  const {svg,tip}=mkSvg(host,W,H);
+  const yrs=[2024,2025,2026];
+  const series=yrs.map(y=>({y,c:cssv(COL[y]),v:DATA.cum[String(y)]}));
+  const max=Math.max(...series.flatMap(s=>s.v.filter(x=>x!=null)));
+  const ticks=niceTicks(max); const top=ticks[ticks.length-1];
+  const X=i=>m.l+(i/51)*(W-m.l-m.r);
+  const Y=v=>H-m.b-(v/top)*(H-m.t-m.b);
+  ticks.forEach(t=>{
+    svg.appendChild(sv('line',{x1:m.l,x2:W-m.r,y1:Y(t),y2:Y(t),stroke:cssv('--grid'),'stroke-width':1}));
+    svg.appendChild(Object.assign(sv('text',{x:m.l-10,y:Y(t)+4,'text-anchor':'end','font-size':11,
+      fill:cssv('--muted')}),{textContent:t===0?'0':'$'+(t/1e6).toLocaleString(NL,{maximumFractionDigits:0})+'M'}));
+  });
+  svg.appendChild(sv('line',{x1:m.l,x2:W-m.r,y1:H-m.b,y2:H-m.b,stroke:cssv('--axis'),'stroke-width':1}));
+  [1,10,20,30,40,52].forEach(wk=>svg.appendChild(Object.assign(sv('text',{x:X(wk-1),y:H-m.b+18,
+    'text-anchor':'middle','font-size':11,fill:cssv('--muted')}),{textContent:'wk '+wk})));
+  // marker line at current week
+  svg.appendChild(sv('line',{x1:X(CUR-1),x2:X(CUR-1),y1:m.t,y2:H-m.b,stroke:cssv('--axis'),'stroke-width':1}));
+  svg.appendChild(Object.assign(sv('text',{x:X(CUR-1),y:m.t-4,'text-anchor':'middle','font-size':10.5,
+    fill:cssv('--muted')}),{textContent:'stand nu (wk '+CUR+')'}));
+  series.forEach(s=>{
+    const pts=s.v.map((v,i)=>v==null?null:[X(i),Y(v)]).filter(Boolean);
+    svg.appendChild(sv('path',{d:pts.map((p,i)=>`${i?'L':'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' '),
+      fill:'none',stroke:s.c,'stroke-width':2,'stroke-linejoin':'round'}));
+    const last=pts[pts.length-1];
+    svg.appendChild(sv('circle',{cx:last[0],cy:last[1],r:4.5,fill:s.c,stroke:cssv('--surface'),'stroke-width':2}));
+    svg.appendChild(Object.assign(sv('text',{x:Math.min(W-4,last[0]+9),y:last[1]+4,'font-size':11.5,
+      'font-weight':620,fill:s.c}),{textContent:String(s.y)}));
+  });
+  const cross=sv('line',{y1:m.t,y2:H-m.b,stroke:cssv('--axis'),'stroke-width':1,opacity:0});
+  svg.appendChild(cross);
+  const dots=series.map(s=>{const c=sv('circle',{r:5,fill:s.c,stroke:cssv('--surface'),'stroke-width':2,opacity:0});
+    svg.appendChild(c);return c;});
+  const hit=sv('rect',{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:'transparent'});
+  svg.appendChild(hit);
+  function move(ev){
+    const r=svg.getBoundingClientRect();
+    const px=((ev.touches?ev.touches[0].clientX:ev.clientX)-r.left)*(W/r.width);
+    let i=Math.round((px-m.l)/((W-m.l-m.r)/51)); i=Math.max(0,Math.min(51,i));
+    cross.setAttribute('x1',X(i)); cross.setAttribute('x2',X(i)); cross.setAttribute('opacity',1);
+    let rows='';
+    series.forEach((s,k)=>{
+      const v=s.v[i];
+      if(v==null){dots[k].setAttribute('opacity',0);return;}
+      dots[k].setAttribute('cx',X(i));dots[k].setAttribute('cy',Y(v));dots[k].setAttribute('opacity',1);
+      rows+=`<div class="r"><span class="k"><i class="swatch" style="background:${s.c}"></i>${s.y}</span><b>${fmtU(v)}</b></div>`;
+    });
+    const a=series[2].v[i], b=series[1].v[i];
+    if(a!=null&&b!=null) rows+=`<div class="r" style="margin-top:5px;padding-top:5px;border-top:1px solid ${cssv('--hair')}"><span class="k">voorsprong</span><b class="${a>=b?'up':'down'}">${fmtU(a-b)}</b></div>`;
+    const rr=host.getBoundingClientRect();
+    showTip(host,tip,X(i)*(rr.width/W),m.t+8,`<div class="t">Cumulatief t/m week ${i+1}</div>${rows}`);
+  }
+  hit.addEventListener('mousemove',move);
+  hit.addEventListener('touchmove',e=>{move(e);e.preventDefault();},{passive:false});
+  hit.addEventListener('mouseleave',()=>{tip.style.opacity=0;cross.setAttribute('opacity',0);
+    dots.forEach(d=>d.setAttribute('opacity',0));});
+  legend(document.getElementById('cumLeg'),series.slice().reverse().map(s=>({c:s.c,t:String(s.y),line:true})));
+  const lead=DATA.ytd['2026']-DATA.ytd['2025'];
+  document.getElementById('cumSub').textContent =
+    `Na ${CUR} weken loopt 2026 ${fmtU(lead)} voor op 2025 — ${pct(Math.round((DATA.ytd['2026']/DATA.ytd['2025']-1)*1000)/10)}`;
+}
+
+/* ---------- 5. year totals ---------- */
+function drawYears(){
+  const host=document.getElementById('c5');
+  const W=host.clientWidth||880, H=Math.max(280,Math.min(370,W*0.42));
+  const m={t:30,r:14,b:38,l:56};
+  const {svg,tip}=mkSvg(host,W,H);
+  const yrs=[2017,2018,2019,2020,2021,2022,2023,2024,2025];
+  const rows=yrs.map(y=>({y,v:DATA.fy[String(y)],fc:false}));
+  rows.push({y:2026,v:DATA.fc.A,fc:true});
+  const max=Math.max(...rows.map(r=>r.v));
+  const ticks=niceTicks(max); const top=ticks[ticks.length-1];
+  const Y=v=>H-m.b-(v/top)*(H-m.t-m.b);
+  const bw=(W-m.l-m.r)/rows.length, bar=bw*0.62;
+  // hatch pattern for forecast
+  const defs=sv('defs',{});
+  const pat=sv('pattern',{id:'hatch',width:6,height:6,patternUnits:'userSpaceOnUse',
+    patternTransform:'rotate(45)'});
+  pat.appendChild(sv('rect',{width:6,height:6,fill:cssv('--surface')}));
+  pat.appendChild(sv('rect',{width:3,height:6,fill:cssv('--s1'),opacity:.85}));
+  defs.appendChild(pat); svg.appendChild(defs);
+  ticks.forEach(t=>{
+    svg.appendChild(sv('line',{x1:m.l,x2:W-m.r,y1:Y(t),y2:Y(t),stroke:cssv('--grid'),'stroke-width':1}));
+    svg.appendChild(Object.assign(sv('text',{x:m.l-10,y:Y(t)+4,'text-anchor':'end','font-size':11,
+      fill:cssv('--muted')}),{textContent:t===0?'0':'$'+(t/1e6).toLocaleString(NL,{maximumFractionDigits:0})+'M'}));
+  });
+  svg.appendChild(sv('line',{x1:m.l,x2:W-m.r,y1:H-m.b,y2:H-m.b,stroke:cssv('--axis'),'stroke-width':1}));
+  rows.forEach((r0,i)=>{
+    const x=m.l+i*bw+(bw-bar)/2, h=Math.max(1,(H-m.b)-Y(r0.v));
+    const rect=sv('rect',{x:x.toFixed(1),y:Y(r0.v).toFixed(1),width:bar.toFixed(1),height:h.toFixed(1),
+      rx:4, fill: r0.fc?'url(#hatch)':cssv('--s1')});
+    if(r0.fc) rect.setAttribute('stroke',cssv('--s1')), rect.setAttribute('stroke-width',1.5);
+    rect.style.cursor='pointer';
+    const prev=i?rows[i-1].v:null;
+    rect.addEventListener('mouseenter',()=>{
+      const rr=host.getBoundingClientRect(), br=rect.getBoundingClientRect();
+      showTip(host,tip,br.left-rr.left+br.width/2,Math.max(6,br.top-rr.top-6),
+        `<div class="t">${r0.y}${r0.fc?' · prognose':''}</div>
+         <div class="r"><span class="k">omzet</span><b>${fmtU(r0.v)}</b></div>
+         ${prev?`<div class="r"><span class="k">vs ${rows[i-1].y}</span><b class="${r0.v>=prev?'up':'down'}">${pct(Math.round((r0.v/prev-1)*1000)/10)}</b></div>`:''}`);
+    });
+    rect.addEventListener('mouseleave',()=>tip.style.opacity=0);
+    svg.appendChild(rect);
+    svg.appendChild(Object.assign(sv('text',{x:m.l+i*bw+bw/2,y:Y(r0.v)-8,'text-anchor':'middle',
+      'font-size':10.5,'font-weight':620,fill:cssv('--ink2')}),
+      {textContent:'$'+(r0.v/1e6).toLocaleString(NL,{minimumFractionDigits:1,maximumFractionDigits:1})+'M'}));
+    svg.appendChild(Object.assign(sv('text',{x:m.l+i*bw+bw/2,y:H-m.b+18,'text-anchor':'middle',
+      'font-size':11,fill: r0.fc?cssv('--ink2'):cssv('--muted'),'font-weight':r0.fc?600:400}),
+      {textContent:r0.y}));
+    if(r0.fc) svg.appendChild(Object.assign(sv('text',{x:m.l+i*bw+bw/2,y:H-m.b+31,'text-anchor':'middle',
+      'font-size':9.5,fill:cssv('--muted')}),{textContent:'prognose'}));
+  });
+}
+
+/* ---------- tables ---------- */
+function cell(v,cls){return `<td${cls?` class="${cls}"`:''}>${v}</td>`;}
+function pcell(v){return v==null?'<td>–</td>':`<td class="${v>=0?'pos':'neg'}">${pct(v)}</td>`;}
+
+(function periodTable(){
+  const t=document.getElementById('perTbl');
+  let h=`<thead><tr><th>Periode</th><th>Weken</th><th>2024</th><th>2025</th><th>2026</th>
+    <th>Δ 26 vs 25</th><th>Δ 26 vs 24</th><th>Δ 25 vs 24</th></tr></thead><tbody>`;
+  DATA.periods.forEach(p=>{
+    h+=`<tr><td><strong>${p.label}</strong></td><td style="color:var(--muted)">${p.weeks}</td>`
+      +cell(fmt0(p['2024']))+cell(fmt0(p['2025']))+cell(`<strong>${fmt0(p['2026'])}</strong>`)
+      +pcell(p.yoy)+pcell(p.yoy2)+pcell(p.yoy25)+`</tr>`;
+  });
+  const s=y=>DATA.periods.reduce((a,p)=>a+p[String(y)],0);
+  const t24=s(2024),t25=s(2025),t26=s(2026);
+  h+=`</tbody><tfoot><tr><td>Totaal</td><td style="color:var(--muted)">wk 1–${CUR}</td>`
+    +cell(fmt0(t24))+cell(fmt0(t25))+cell(fmt0(t26))
+    +pcell(Math.round((t26/t25-1)*1000)/10)+pcell(Math.round((t26/t24-1)*1000)/10)
+    +pcell(Math.round((t25/t24-1)*1000)/10)+`</tr></tfoot>`;
+  t.innerHTML=t.querySelector('caption').outerHTML+h;
+})();
+
+(function yearTable(){
+  const t=document.getElementById('yrTbl');
+  let h=`<thead><tr><th>Boekjaar</th><th>YTD wk 1–${CUR}</th><th>Groei YTD</th>
+    <th>Volledig jaar</th><th>Groei jaar</th><th>Wk 1–${CUR} als % van jaar</th></tr></thead><tbody>`;
+  let prevFy=null;
+  DATA.ytdrows.forEach(r=>{
+    const gf = (r.fy&&prevFy) ? Math.round((r.fy/prevFy-1)*1000)/10 : null;
+    h+=`<tr><td><strong>${r.year}</strong>${r.year===2026?' <span style="color:var(--muted);font-weight:400">· lopend</span>':''}</td>`
+      +cell(fmt0(r.ytd))+pcell(r.yoy)
+      +cell(r.fy?fmt0(r.fy):'<span style="color:var(--muted)">prognose '+fmt0(DATA.fc.A)+'</span>')
+      +(r.fy?pcell(gf):`<td class="pos">${pct(DATA.fc.gA)}</td>`)
+      +cell(r.share?r.share.toLocaleString(NL,{minimumFractionDigits:1,maximumFractionDigits:1})+'%':'–')
+      +`</tr>`;
+    if(r.fy) prevFy=r.fy;
+  });
+  h+='</tbody>';
+  t.innerHTML=t.querySelector('caption').outerHTML+h;
+})();
+
+(function quarterTable(){
+  const t=document.getElementById('qTbl');
+  let h=`<thead><tr><th>Kwartaal</th><th>Weken</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>2026</th>
+    <th>Δ 26 vs 25</th><th>Δ 25 vs 24</th></tr></thead><tbody>`;
+  DATA.quarters.forEach(q=>{
+    h+=`<tr><td><strong>${q.label}</strong>${q.note?` <span style="color:var(--muted);font-weight:400">${q.note}</span>`:''}</td>`
+      +`<td style="color:var(--muted)">${q.weeks}</td>`
+      +cell(fmt0(q['2022']))+cell(fmt0(q['2023']))+cell(fmt0(q['2024']))+cell(fmt0(q['2025']))
+      +cell(`<strong>${fmt0(q['2026'])}</strong>`)+pcell(q.yoy)+pcell(q.yoy25)+`</tr>`;
+  });
+  const H1=DATA.h1;
+  h+=`</tbody><tfoot><tr><td>H1 (wk 1–26)</td><td style="color:var(--muted)">26 weken</td>`
+    +cell(fmt0(H1['2022']))+cell(fmt0(H1['2023']))+cell(fmt0(H1['2024']))+cell(fmt0(H1['2025']))
+    +cell(fmt0(H1['2026']))+pcell(Math.round((H1['2026']/H1['2025']-1)*1000)/10)
+    +pcell(Math.round((H1['2025']/H1['2024']-1)*1000)/10)+`</tr></tfoot>`;
+  t.innerHTML=t.querySelector('caption').outerHTML+h;
+})();
+
+(function fcTable(){
+  const F=DATA.fc, t=document.getElementById('fcTbl');
+  const rows=[
+    {n:'A · Seizoenmethode',d:`Restweken 2025 (${fmtU(F.rest25)}) × YTD-verhouding ${F.ratio.toLocaleString(NL,{minimumFractionDigits:3,maximumFractionDigits:3})}`,v:F.A,g:F.gA},
+    {n:'B · Vlakke run-rate',d:`19 restweken × gemiddelde laatste 8 weken (${fmtU(DATA.stats.last8avg)})`,v:F.B,g:F.gB},
+    {n:'C · Recente momentum',d:`Restweken 2025 × groei laatste 8 weken (${pct(DATA.stats.last8yoy)})`,v:F.C,g:F.gC}
+  ];
+  let h=`<thead><tr><th>Methode</th><th style="text-align:left">Berekening</th><th>Prognose FY26</th><th>Δ vs. FY25</th></tr></thead><tbody>`;
+  rows.forEach(r=>{h+=`<tr><td><strong>${r.n}</strong></td>
+    <td style="text-align:left;color:var(--ink2);white-space:normal">${r.d}</td>`
+    +cell(fmt0(r.v))+pcell(r.g)+`</tr>`;});
+  h+=`</tbody><tfoot><tr><td>Realisatie 2025</td><td style="text-align:left;color:var(--muted);white-space:normal">volledig boekjaar</td>`
+    +cell(fmt0(F.fy25))+`<td>–</td></tr></tfoot>`;
+  t.innerHTML=t.querySelector('caption').outerHTML+h;
+})();
+
+(function weekTable(){
+  const t=document.getElementById('wkTbl');
+  const yrs=[2022,2023,2024,2025,2026];
+  let h=`<thead><tr><th>Week</th>${yrs.map(y=>`<th>${y}</th>`).join('')}<th>Δ 26 vs 25</th></tr></thead><tbody>`;
+  for(let i=0;i<52;i++){
+    const a=DATA.weekly['2026'][i], b=DATA.weekly['2025'][i];
+    const g=(a!=null&&b)?Math.round((a/b-1)*1000)/10:null;
+    h+=`<tr><td>${i+1}</td>`+yrs.map(y=>{
+      const v=DATA.weekly[String(y)][i];
+      return `<td${y===2026?' style="font-weight:600"':''}>${v==null?'–':fmt0(v)}</td>`;
+    }).join('')+(g==null?'<td>–</td>':pcell(g))+`</tr>`;
+  }
+  h+='</tbody>';
+  t.innerHTML=t.querySelector('caption').outerHTML+h;
+})();
+
+/* ---------- CFO findings ---------- */
+(function findings(){
+  const S=DATA.stats, F=DATA.fc, P=DATA.periods, Q=DATA.quarters;
+  const ytd26=DATA.ytd['2026'], ytd25=DATA.ytd['2025'], ytd24=DATA.ytd['2024'];
+  const gy=Math.round((ytd26/ytd25-1)*1000)/10;
+  const g2=Math.round((ytd26/ytd24-1)*1000)/10;
+  const dec = n => n.toLocaleString(NL,{minimumFractionDigits:1,maximumFractionDigits:1});
+  // last week before the current one that was still higher — keeps the "hoogste sinds" claim honest
+  const wLast=DATA.weekly['2026'][CUR-1];
+  let sinceWk=null;
+  for(let i=CUR-2;i>=0;i--){ if(DATA.weekly['2026'][i]>wLast){ sinceWk=i+1; break; } }
+  // cancellations actually booked in the source: week 26 plus every week from 27 to CUR
+  const cWeeks=CUR-26, cTot=DATA.canc.perweek*cWeeks+DATA.canc.wk26;
+  const cFull=DATA.canc.perweek*CUR, cShare=Math.round(cFull/ytd26*1000)/10;
+  const items=[
+    {k:'good',tag:'Kerncijfer',t:'De groei is breed gedragen, niet het gevolg van één uitschieter',
+     b:`YTD staat op <span class="num">${fmtU(ytd26)}</span> tegen <span class="num">${fmtU(ytd25)}</span>
+        vorig jaar: <span class="num">${pct(gy)}</span>, ofwel <span class="num">${fmtU(ytd26-ytd25)}</span> extra.
+        Op twee jaar is dat <span class="num">${pct(g2)}</span>.
+        Belangrijker dan het percentage: <span class="num">${CUR-S.negweeks} van de ${CUR}</span> weken ligt boven vorig jaar,
+        en <span class="num">8 van de 9</span> perioden groeit. Bij één grote deal of één sterke maand zou het beeld
+        veel schever zijn. Dit ziet eruit als structureel hoger volume, niet als geluk.`},
+    {k:'good',tag:'Momentum',t:'Het tempo versnelt in het derde kwartaal in plaats van af te vlakken',
+     b:`De laatste acht weken (26–33) groeien met <span class="num">${pct(S.last8yoy)}</span> tegen
+        <span class="num">${pct(Q[0].yoy)}</span> in K1 en <span class="num">${pct(Q[1].yoy)}</span> in K2.
+        K3 staat tot nu toe op <span class="num">${pct(Q[2].yoy)}</span>.
+        Week ${CUR} alleen al is <span class="num">${fmtU(wLast)}</span> — de hoogste weekwaarde
+        sinds week ${sinceWk} en <span class="num">${pct(P[8].yoy)}</span> boven dezelfde week 2025.
+        Als deze versnelling geen administratieve piek is — zie observatie 05 — is dit het sterkste
+        signaal in het hele bestand.`},
+    {k:'warn',tag:'Risico',t:'Het blok week 12 t/m 16 was zwak, en dat was géén ruis',
+     b:`Vijf weken liggen onder vorig jaar en vier daarvan — week 12, 14, 15 en 16 — vallen binnen één venster
+        van vijf weken. Periode P4 (week 13–16) komt uit op <span class="num">${pct(P[3].yoy)}</span>: de enige negatieve periode van het jaar,
+        goed voor <span class="num">${fmtU(P[3]['2025']-P[3]['2026'])}</span> gemiste omzet tegen vorig jaar.`,
+     b2:`De nuance: P4 2025 was zelf uitzonderlijk sterk (<span class="num">${pct(P[3].yoy25)}</span> op 2024),
+        dus dit is deels een moeilijke vergelijkingsbasis. Tegen 2024 groeit P4 nog altijd
+        <span class="num">${pct(P[3].yoy2)}</span>. Toch verdient dit blok een verklaring uit de business —
+        een verschoven campagne, een prijsverandering of een verloren account laat precies dit patroon achter.`},
+    {k:'good',tag:'Kwaliteit',t:'De omzet is voorspelbaarder geworden',
+     b:`De variatiecoëfficiënt van de weekomzet daalt van <span class="num">${dec(S.cv25)}%</span> in 2025 naar
+        <span class="num">${dec(S.cv26)}%</span> in 2026, bij een <span class="num">${pct(Math.round((S.mean26/S.mean25-1)*1000)/10)}</span>
+        hoger gemiddelde. Hogere omzet met minder spreiding is de gunstigste combinatie die er is:
+        het maakt de cashflowprognose betrouwbaarder en verlaagt de benodigde werkkapitaalbuffer.
+        Mediaan (<span class="num">${fmtU(S.med26)}</span>) en gemiddelde (<span class="num">${fmtU(S.mean26)}</span>)
+        liggen dicht bij elkaar — geen scheve verdeling door enkele uitschieters.`},
+    {k:'ser',tag:'Datakwaliteit',t:'Annuleringen zitten in de cijfers en worden met een vast bedrag verwerkt',
+     b:`Vanaf week 27 wordt in het bronbestand consequent <span class="num">${fmtU(DATA.canc.perweek)}</span>
+        per week aan annuleringen afgetrokken — tot op de cent hetzelfde bedrag, ${cWeeks} weken achter elkaar.
+        In week 26 was het nog <span class="num">${fmtU(DATA.canc.wk26)}</span>. Een identiek bedrag over
+        ${cWeeks} opeenvolgende weken is vrijwel zeker een aanname of een doorgetrokken cel, geen meting.`,
+     b2:`De impact is niet triviaal: <span class="num">${fmtU(cTot)}</span> over de weken 26 t/m ${CUR}.
+        Zou hetzelfde tempo voor alle ${CUR} weken gelden, dan gaat het om <span class="num">${fmtU(cFull)}</span>
+        — <span class="num">${dec(cShare)}%</span> van de YTD-omzet. Zolang dit een aanname is, is de netto-groei
+        een schatting en geen meting. Dit is het eerste wat ik zou laten uitzoeken.`},
+    {k:'warn',tag:'Vergelijkbaarheid',t:'De vergelijkingsbasis wordt in de tweede jaarhelft zwaarder',
+     b:`2025 kende een sterke slotfase: <span class="num">${fmtU(DATA.fc.rest25)}</span> in de weken 34–52,
+        ofwel <span class="num">${Math.round(DATA.fc.rest25/DATA.fy['2025']*100)}%</span> van het jaartotaal.
+        De groei van <span class="num">${pct(gy)}</span> is behaald tegen de zwakkere eerste helft van 2025.
+        Reken er niet automatisch op dat hetzelfde percentage in Q4 blijft staan — dat is precies de fout
+        die een jaarprognose laat ontsporen.`},
+    {k:'ser',tag:'Blinde vlek',t:'Dit bestand meet omzet, niet marge — en dat is de belangrijkste ontbrekende variabele',
+     b:`Alles hier is bruto orderwaarde. Er staat geen kostprijs, geen brutomarge, geen klantmix en geen
+        orderaantal in het bestand. <span class="num">${pct(gy)}</span> omzetgroei kan volume zijn, prijs zijn,
+        of een verschuiving naar grotere maar dunnere orders.`,
+     b2:`Zonder de gemiddelde orderwaarde en het aantal orders is niet vast te stellen of deze groei winstgevend is.
+        In 2017–2019 stond het orderaantal nog wél in het bestand; sinds 2020 niet meer. Ik zou die kolom
+        terugbrengen voordat er op basis van deze curve capaciteit of voorraad wordt bijgezet.`}
+  ];
+  const wrap=document.getElementById('findings');
+  const tagcls={good:'t-good',warn:'t-warn',ser:'t-ser',crit:'t-crit'};
+  items.forEach((it,i)=>{
+    wrap.appendChild(el('article',{class:'finding f-'+it.k},
+      `<div class="tagrow"><span class="tag ${tagcls[it.k]}">${it.tag}</span>
+       <span style="font-size:12px;color:var(--muted)">${String(i+1).padStart(2,'0')}</span></div>
+       <h3>${it.t}</h3><p>${it.b}</p>${it.b2?`<p>${it.b2}</p>`:''}`));
+  });
+})();
+
+/* ---------- actions ---------- */
+(function actions(){
+  const items=[
+    ['Verifieer de annuleringsregel vóór de volgende rapportage.','De vaste post van $ 14.977 per week vanaf week 27 moet worden vervangen door werkelijke annuleringen per week. Zolang dat niet gebeurt is elke netto-groeicijfer in dit bestand een schatting, geen meting.'],
+    ['Vraag een verklaring voor het maart–april-blok (week 13–16).','Dit is de enige negatieve periode van het jaar en het is een aaneengesloten blok, geen losse week. Ga na of het een verschoven campagne, een prijsmutatie of klantverloop is — het antwoord bepaalt of de tweede jaarhelft hetzelfde risico loopt.'],
+    ['Voeg orderaantal en gemiddelde orderwaarde toe aan de weekrapportage.','Zonder die twee kolommen is niet te zien of de +18,6% uit meer orders of uit duurdere orders komt. Dat onderscheid bepaalt of er capaciteit bij moet.'],
+    ['Zet de jaarprognose op $ 15,0 mln en bewaak wekelijks tegen de restweken van 2025.','De drie methoden liggen tussen $ 14,9 en $ 15,5 mln. Neem het midden als planningscijfer en herijk zodra de weken 34–40 binnen zijn — daar begint de zwaardere vergelijkingsbasis.'],
+    ['Vertaal de lagere volatiliteit naar werkkapitaal.','De spreiding daalde van 36,4% naar 28,2%. Dat rechtvaardigt een krappere liquiditeitsbuffer; reken door wat dat aan financieringsruimte oplevert voordat de groei die ruimte zelf opeist.'],
+    ['Herstel de aansluiting tussen orders en gefactureerde omzet.','Het bronbestand bevat een aparte maandreeks gefactureerde omzet die na 2024 stopt. Zonder die aansluiting is niet vast te stellen welk deel van de orderinstroom daadwerkelijk in omzet en cash landt.']
+  ];
+  const ol=document.getElementById('actionList');
+  items.forEach(([h,b])=>ol.appendChild(el('li',{},`<strong>${h}</strong><br>${b}`)));
+})();
+
+/* ---------- method ---------- */
+(function method(){
+  const items=[
+    `<strong>Bron.</strong> Werkblad “Master OIT per week” uit <em>2026_sales_148_weeks_average.xlsx</em>, aangevuld met de werkbladen “2026 for GDS” (groeipercentages en annuleringen) en “cancellation”.`,
+    `<strong>Meeteenheid.</strong> Weekly Purchase Orders in USD — bruto orderwaarde per week, niet gefactureerde omzet en niet marge.`,
+    `<strong>Peildatum.</strong> Boekjaar 2026 is gevuld tot en met week ${CUR}. Week 34 en verder zijn leeg in de bron.`,
+    `<strong>Vergelijkingen.</strong> Alle YoY-cijfers zijn like-for-like op weeknummer (week 1–${CUR} tegen week 1–${CUR}). Kalenderverschuivingen tussen jaren zijn niet gecorrigeerd.`,
+    `<strong>Perioden.</strong> P1–P8 zijn blokken van vier weken; P9 bevat alleen week 33 en is daarom gemarkeerd. Kwartalen zijn blokken van 13 weken; K3 2026 telt 7 van de 13 weken.`,
+    `<strong>Annuleringen.</strong> De cijfers in dit rapport zijn de brutobedragen uit het werkblad. De aftrek voor annuleringen ($ 14.977 per week vanaf week 27) is niet in de reeksen verwerkt, omdat het bedrag constant is en daarmee vermoedelijk een aanname.`,
+    `<strong>Prognose.</strong> Drie methoden, alle gebaseerd op 33 gerealiseerde weken. Geen van de drie corrigeert voor bekende toekomstige gebeurtenissen; dat is een aanvulling die uit de business moet komen.`,
+    `<strong>Bekende datafout in de bron.</strong> De kolom “YoY % 4 wk” op de GDS-werkbladen geeft #REF! voor alle jaren; die kolom is hier niet gebruikt — de 4-weeks groei is opnieuw berekend uit de weekdata.`
+  ];
+  const ul=document.getElementById('methodList');
+  items.forEach(t=>ul.appendChild(el('li',{},t)));
+})();
+
+document.getElementById('foot').innerHTML =
+  `Sales-analyse boekjaar 2026 · gegenereerd uit het aangeleverde weekbestand · realisatie t/m week ${CUR} van 52 ·
+   bedragen in USD, bruto purchase orders.`;
+
+/* ---------- render + resize ---------- */
+function drawAll(){drawTrend();drawPeriods();drawGrowth();drawCum();drawYears();}
+drawAll();
+let rt; window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(drawAll,140);});
+if(window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawAll);
+</script>
+
+<style>
+.tgl{font:inherit;font-size:12.5px;font-weight:560;padding:5px 11px;border-radius:8px;
+  border:1px solid var(--hair);background:var(--surface);color:var(--ink2);cursor:pointer}
+.tgl.on{background:var(--wash);color:var(--ink);border-color:color-mix(in srgb,var(--s1) 40%,transparent)}
+.tgl:hover{color:var(--ink)}
+</style>
+
+</body>
+</html>
